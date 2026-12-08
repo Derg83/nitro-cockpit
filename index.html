@@ -199,6 +199,26 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 @media (max-width:700px){#kvMontBox{grid-template-columns:1fr}}
 .modal .hint{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.45}
 .modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.kpi.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.kpi.tap:active{transform:scale(.98)}
+.kpi.tap::after{content:"›";position:absolute;top:12px;right:14px;font-size:20px;line-height:1;color:var(--ink3);opacity:.7}
+.kpi.hl.tap::after{color:#cfc6e2}
+.kpi.tap .l{padding-right:16px}
+.modal .dbox{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dbox h3{margin:0;font-size:18px}
+.dbox .dv{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.dbox .calc{background:#f6f4f9;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;margin-bottom:14px}
+.dbox .calc b{font-variant-numeric:tabular-nums}
+.dbox .calc .eq{font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.dbox h4{font-size:13px;margin:16px 0 6px;color:var(--ink2)}
+.dbox table{width:100%;border-collapse:collapse;font-size:13px}
+.dbox td,.dbox th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dbox th{font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.dbox .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dbox tr.sum td{font-weight:800;border-bottom:0}
+.dbox .muted{font-size:11px;color:var(--ink3)}
+.dbox .row{margin-top:14px}
+@media (max-width:700px){#detModal{align-items:flex-end;padding:0}.modal .dbox{border-radius:18px 18px 0 0;max-height:85vh;padding:18px 14px 22px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .skel{color:transparent!important;background:linear-gradient(90deg,#eeebf3,#f7f5fa,#eeebf3);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
@@ -235,16 +255,16 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 
   <div class="sec-h"><h2>Finanzen</h2><small id="rangeTxt">Gesamter Zeitraum</small></div>
   <div class="grid kpis">
-    <div class="card kpi hl"><div class="l">Umsatz</div><div class="v" id="kUmsatz">–</div><div class="f" id="fUmsatz"></div><div class="bar"><i id="bUmsatz" style="width:0"></i></div></div>
-    <div class="card kpi"><div class="l">Bezahlt</div><div class="v up" id="kBezahlt">–</div><div class="f" id="fBezahlt"></div></div>
-    <div class="card kpi"><div class="l">Offene Forderungen</div><div class="v" id="kOffen">–</div><div class="f" id="fOffen"></div></div>
-    <div class="card kpi"><div class="l">Noch abzurechnen</div><div class="v" id="kAbr">–</div><div class="f" id="fAbr"></div></div>
+    <div class="card kpi hl tap" data-k="Umsatz" role="button" tabindex="0"><div class="l">Umsatz</div><div class="v" id="kUmsatz">–</div><div class="f" id="fUmsatz"></div><div class="bar"><i id="bUmsatz" style="width:0"></i></div></div>
+    <div class="card kpi tap" data-k="Bezahlt" role="button" tabindex="0"><div class="l">Bezahlt</div><div class="v up" id="kBezahlt">–</div><div class="f" id="fBezahlt"></div></div>
+    <div class="card kpi tap" data-k="Offen" role="button" tabindex="0"><div class="l">Offene Forderungen</div><div class="v" id="kOffen">–</div><div class="f" id="fOffen"></div></div>
+    <div class="card kpi tap" data-k="Abr" role="button" tabindex="0"><div class="l">Noch abzurechnen</div><div class="v" id="kAbr">–</div><div class="f" id="fAbr"></div></div>
   </div>
   <div class="grid kpis" style="margin-top:14px">
-    <div class="card kpi"><div class="l">Einsätze</div><div class="v" id="kEins">–</div><div class="f" id="fEins"></div></div>
-    <div class="card kpi"><div class="l">Arbeitsstunden</div><div class="v" id="kStd">–</div><div class="f" id="fStd"></div></div>
-    <div class="card kpi"><div class="l">Ø Umsatz pro Einsatz</div><div class="v" id="kAvg">–</div><div class="f" id="fAvg"></div></div>
-    <div class="card kpi"><div class="l">Ø Erlös pro Arbeitsstunde</div><div class="v" id="kEph">–</div><div class="f" id="fEph"></div></div>
+    <div class="card kpi tap" data-k="Eins" role="button" tabindex="0"><div class="l">Einsätze</div><div class="v" id="kEins">–</div><div class="f" id="fEins"></div></div>
+    <div class="card kpi tap" data-k="Std" role="button" tabindex="0"><div class="l">Arbeitsstunden</div><div class="v" id="kStd">–</div><div class="f" id="fStd"></div></div>
+    <div class="card kpi tap" data-k="Avg" role="button" tabindex="0"><div class="l">Ø Umsatz pro Einsatz</div><div class="v" id="kAvg">–</div><div class="f" id="fAvg"></div></div>
+    <div class="card kpi tap" data-k="Eph" role="button" tabindex="0"><div class="l">Ø Erlös pro Arbeitsstunde</div><div class="v" id="kEph">–</div><div class="f" id="fEph"></div></div>
   </div>
 
   <div class="grid g2" style="margin-top:14px">
@@ -347,6 +367,10 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
     <label for="lfNotiz">Notiz</label><textarea id="lfNotiz" rows="2"></textarea>
     <div class="row"><button type="button" class="btn sec" id="leadCancel">Abbrechen</button><button class="btn" type="submit">Speichern</button></div>
   </form>
+</div>
+<div class="modal" id="detModal" role="dialog" aria-modal="true" aria-labelledby="detH">
+  <div class="dbox"><h3 id="detH">–</h3><div class="dv" id="detV"></div><div id="detB"></div>
+    <div class="row"><button type="button" class="btn sec" data-close>Schließen</button></div></div>
 </div>
 <div class="modal" id="kvModal" role="dialog" aria-modal="true" aria-labelledby="kvH">
   <form id="kvForm" autocomplete="off" novalidate>
@@ -662,6 +686,59 @@ function trend(cur, prev, fmt){
   const d = (cur - prev) / prev; const cls = d >= 0 ? "up" : "down";
   return ` · <b class="${cls}">${d>=0?"▲":"▼"} ${pct(Math.abs(d))}</b> ggü. Vorzeitraum`;
 }
+/* ---------- Kachel-Aufschlüsselung ---------- */
+let det = null;
+const mann = a => (a.gruppen||[]).reduce((t,g)=>t+(g.mitarbeiter||[]).length,0) || +a.mann || 0;
+const byDate = l => [...l].sort((a,b)=>(a.datum||"").localeCompare(b.datum||""));
+const ART = { bezahlt:'<span class="tag ok">bezahlt</span>', offen:'<span class="tag bad">offen</span>', abzurechnen:'<span class="tag warn">ohne Rechnung</span>' };
+function herkunft(a){
+  if(a.betrag !== "" && a.betrag != null) return a.re_nr ? "Rechnung " + esc(a.re_nr) : "fester Betrag";
+  const h = stdMin(a)/60, f = +a.fahrzeuge||0;
+  return `geschätzt: ${n1(h)} h × ${eur(+a.satz||0)}${f ? ` + ${f} × ${eur(+a.anfahrt||0)} Anfahrt` : ""}`;
+}
+function eTable(list, cols, sum){
+  if(!list.length) return `<div class="empty">Keine Einsätze</div>`;
+  return `<table><thead><tr><th>Einsatz</th>${cols.map(c=>`<th class="n">${c.h}</th>`).join("")}</tr></thead><tbody>${byDate(list).map(a => {
+    const d = a.datum ? new Date(a.datum) : null;
+    return `<tr><td>${d ? `${WT[d.getDay()]}, ${fmtD(a.datum)}` : "–"} ${ART[art(a)]}<div>${esc(kurz(kundeName(a.kunde)) || "Ohne Kunde")}</div><div class="muted">${herkunft(a)}</div></td>${cols.map(c=>`<td class="n">${c.v(a)}</td>`).join("")}</tr>`;
+  }).join("")}${sum ? `<tr class="sum"><td>Summe</td>${sum.map(x=>`<td class="n">${x}</td>`).join("")}</tr>` : ""}</tbody></table>`;
+}
+function openDet(k){
+  if(!det) return;
+  const { rs, done, um, bez, off, offS, abr, abrS, std } = det;
+  const zr = range ? `Letzte ${range} Tage` : "Gesamter Zeitraum";
+  const S = a => n1(stdMin(a)/60) + " h", B = a => eur(betrag(a));
+  const mSum = done.reduce((s,a)=>s+mann(a),0);
+  const geplant = rs.filter(a => !past(a));
+  const D = {
+    Umsatz: { t:"Umsatz", v:eur(um), c:`Summe der Beträge aller abgeschlossenen Einsätze (Datum bis heute) · ${zr}.<br>Hat ein Einsatz noch keinen festen Betrag, wird er aus Stunden × Stundensatz + Anfahrt geschätzt.<div class="eq">${done.length} Einsätze = ${eur(um)}</div>`,
+      b: eTable(done, [{h:"Betrag", v:B}], [eur(um)]) },
+    Bezahlt: { t:"Bezahlt", v:eur(bez), c:`Summe der Einsätze, die in der Zettel-App als bezahlt abgehakt sind · ${zr}.<div class="eq">${eur(bez)} ÷ ${eur(um)} Umsatz = ${um ? pct(bez/um) : "–"}</div>`,
+      b: eTable(done.filter(a => art(a) === "bezahlt"), [{h:"Betrag", v:B}], [eur(bez)]) + (done.some(a => art(a) !== "bezahlt") ? `<h4>Noch nicht bezahlt (${eur(um - bez)})</h4>` + eTable(done.filter(a => art(a) !== "bezahlt"), [{h:"Betrag", v:B}], [eur(um - bez)]) : "") },
+    Offen: { t:"Offene Forderungen", v:eur(offS), c:`Einsätze mit Rechnung (abgerechnet), die noch nicht als bezahlt abgehakt sind. Gilt immer für den gesamten Zeitraum, egal welcher Filter oben gewählt ist.<div class="eq">${off.length} Rechnungen = ${eur(offS)}</div>`,
+      b: eTable(off, [{h:"Alter", v:a => { const r = a.re_datum ? new Date(a.re_datum.split(".").reverse().join("-")) : new Date(a.datum); return Math.max(0, Math.floor((Date.now()-r)/864e5)) + " T."; }}, {h:"Betrag", v:B}], ["", eur(offS)]) },
+    Abr: { t:"Noch abzurechnen", v:eur(abrS), c:`Vergangene Einsätze ohne Rechnungsnummer und nicht als abgerechnet markiert (gesamter Zeitraum).<div class="eq">${abr.length} Einsätze = ${eur(abrS)}</div>`,
+      b: eTable(abr, [{h:"Betrag", v:B}], [eur(abrS)]) },
+    Eins: { t:"Einsätze", v:String(done.length), c:`Zettel mit Datum bis heute zählen als abgeschlossen, spätere als geplant · ${zr}.<div class="eq">${done.length} abgeschlossen + ${geplant.length} geplant</div>`,
+      b: `<h4>Abgeschlossen (${done.length})</h4>` + eTable(done, [{h:"Mann", v:mann}, {h:"Betrag", v:B}], [mSum, eur(um)]) + `<h4>Geplant (${geplant.length})</h4>` + eTable(geplant, [{h:"Mann", v:mann}]) },
+    Std: { t:"Arbeitsstunden", v:n1(std) + " h", c:`Pro Mitarbeiter: Ende − Beginn − Pause, über alle Mitarbeiter eines Einsatzes addiert (Mann-Stunden) · ${zr}.<div class="eq">${mSum} Mann-Einsätze · ${n1(std)} h</div>`,
+      b: eTable(done, [{h:"Mann", v:mann}, {h:"Stunden", v:S}], [mSum, n1(std) + " h"]) + maTable(done) },
+    Avg: { t:"Ø Umsatz pro Einsatz", v:done.length ? eur(um/done.length) : "–", c:`Umsatz geteilt durch Anzahl abgeschlossener Einsätze.<div class="eq">${eur(um)} ÷ ${done.length} = ${done.length ? eur(um/done.length) : "–"}</div>`,
+      b: eTable(done, [{h:"Stunden", v:S}, {h:"Betrag", v:B}], [n1(std) + " h", eur(um)]) },
+    Eph: { t:"Ø Erlös pro Arbeitsstunde", v:std ? eur(um/std) : "–", c:`Umsatz (inkl. Anfahrt) geteilt durch alle Mann-Stunden.<div class="eq">${eur(um)} ÷ ${n1(std)} h = ${std ? eur(um/std) : "–"}</div>`,
+      b: eTable(done, [{h:"Std.", v:S}, {h:"€/h", v:a => { const h = stdMin(a)/60; return h ? eur(betrag(a)/h) : "–"; }}], [n1(std) + " h", std ? eur(um/std) : "–"]) }
+  }[k];
+  if(!D) return;
+  $("#detH").textContent = D.t; $("#detV").textContent = D.v;
+  $("#detB").innerHTML = `<div class="calc">${D.c}</div>${D.b}`;
+  $("#detModal").classList.add("open"); $("#detModal .dbox").scrollTop = 0;
+}
+function maTable(done){
+  const ma = new Map();
+  done.forEach(a => (a.gruppen||[]).forEach(g => (g.mitarbeiter||[]).forEach(m => { const n = m.echtname || "ohne Namen"; const r = ma.get(n) || { h:0, e:0 }; r.h += Math.max(0, mins(m.beginn,m.ende) - (+m.pause_min||0))/60; r.e++; ma.set(n, r); })));
+  const l = [...ma.entries()].sort((a,b)=>b[1].h-a[1].h);
+  return l.length ? `<h4>Nach Mitarbeiter</h4><table><thead><tr><th>Mitarbeiter</th><th class="n">Einsätze</th><th class="n">Stunden</th></tr></thead><tbody>${l.map(([n,r]) => `<tr><td>${esc(n)}</td><td class="n">${r.e}</td><td class="n">${n1(r.h)} h</td></tr>`).join("")}</tbody></table>` : "";
+}
 function renderZettel(){
   const all = live(), rs = all.filter(inRange), done = rs.filter(past), prev = all.filter(prevRange);
   const sum = arr => arr.reduce((s,a)=>s+betrag(a),0);
@@ -670,6 +747,7 @@ function renderZettel(){
   const off = all.filter(a => art(a) === "offen"), offS = sum(off);
   const abr = all.filter(a => art(a) === "abzurechnen" && past(a)), abrS = sum(abr);
   const std = done.reduce((s,a)=>s+stdMin(a),0)/60, stdP = prev.filter(past).reduce((s,a)=>s+stdMin(a),0)/60;
+  det = { rs, done, um, bez, off, offS, abr, abrS, std };
 
   $("#rangeTxt").textContent = range ? `Letzte ${range} Tage` : "Gesamter Zeitraum";
   setKpi("Umsatz", eur(um), `${done.length} abgeschlossene Einsätze${trend(um, umP)}`);
@@ -1225,6 +1303,9 @@ window.addEventListener("hashchange", route);
 $("#kvForm").addEventListener("input", kvSync);
 $("#kvForm").addEventListener("change", kvSync);
 $("#kvForm").addEventListener("submit", e => { e.preventDefault(); createKV(); });
+document.addEventListener("click", e => { const t = e.target.closest(".kpi.tap"); if(t) openDet(t.dataset.k); });
+document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".kpi.tap")){ e.preventDefault(); openDet(e.target.dataset.k); } });
+$("#detModal").addEventListener("click", e => { if(e.target.id === "detModal" || e.target.closest("[data-close]")) $("#detModal").classList.remove("open"); });
 $("#kvModal").addEventListener("click", e => { if(e.target.id === "kvModal" || e.target.closest("[data-close]")) closeKV(); else if(e.target.closest("#kvShare")) shareKV(); });
 document.addEventListener("change", e => {
   const s = e.target.closest("select.st");
@@ -1272,7 +1353,7 @@ $("#pVivid").addEventListener("click", () => zcfg.token ? refresh(true) : openSe
 $("#pZettel").addEventListener("click", () => zcfg.token ? refresh() : openSet());
 $("#refBtn").addEventListener("click", () => refresh(true));
 $("#range").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(!b) return; range = +b.dataset.r; document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderAll(); });
-document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); } });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); } });
 
 let busy = false, lastRun = 0;
 async function refresh(manual){
