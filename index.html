@@ -576,7 +576,7 @@ async function importLeads(){
   const known = new Set(Object.values(leads.leads||{}).map(l => l.mid).filter(Boolean));
   for(const src of LEAD_QUELLEN_MAIL){
     try{
-      const ids = await listIds(src.q, 100);
+      const ids = await listIds(src.q, 100, true); // Anfragen landen manchmal im Spam
       const neu = ids.filter(m => !known.has(m.id)); if(!neu.length) continue;
       const found = (await pool(neu, 4, async m => { try{ return src.parse(await gapi(`messages/${m.id}?format=full`)); }catch(e){ return null; } })).filter(Boolean);
       const fresh = found.filter(p => !(leads.leads||{})[p.id]);
@@ -631,10 +631,12 @@ async function gapi(path){
   if(!r.ok) throw new Error("Gmail " + r.status);
   return r.json();
 }
-async function listIds(q, max){
+// spam=true: auch im Spam-Ordner suchen (Gmail lässt Spam sonst weg). Papierkorb wird über die Suche ausgeschlossen.
+async function listIds(q, max, spam = false){
   let ids = [], page = "";
+  if(spam) q += " -in:trash";
   do{
-    const j = await gapi(`messages?maxResults=100&q=${encodeURIComponent(q)}${page ? "&pageToken="+page : ""}`);
+    const j = await gapi(`messages?maxResults=100&q=${encodeURIComponent(q)}${spam ? "&includeSpamTrash=true" : ""}${page ? "&pageToken="+page : ""}`);
     (j.messages||[]).forEach(m => ids.push(m));
     page = j.nextPageToken || "";
   }while(page && ids.length < max);
