@@ -143,6 +143,7 @@ select.st[data-s="nachgefasst"]{border-color:#d9822b;background:#fcebdc}
 select.st[data-s="gebucht"]{border-color:#1f8a5b;background:#e4f5ed}
 select.st[data-s="verloren"]{border-color:#b9b2c9;background:#f4f3f7;color:var(--ink3)}
 select.st[data-s="schmutz"]{border-color:#8d6e63;background:#f3ece9;color:#6d4c41}
+select.lq{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:#fff;color:var(--ink2);cursor:pointer}
 select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radius:8px;padding:6px 8px;background:#faf6f4;color:#6d4c41;margin:0 0 10px;width:100%}
 .lcard.schmutz{opacity:.75}
 .wer{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:#faf9fc}
@@ -321,13 +322,14 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
   </div><!-- /viewHome -->
 
   <div id="viewLeads" hidden>
-    <div class="sec-h"><h2>Leads</h2><small id="leadsTxt">ImmoScout24 kommt automatisch rein, sobald Gmail verbunden ist</small></div>
+    <div class="sec-h"><h2>Leads</h2><small id="leadsTxt">ImmoScout24 und Website-Anfragen kommen automatisch rein, sobald Gmail verbunden ist</small></div>
     <div class="grid kpis">
       <div class="card kpi hl"><div class="l">Offene Leads</div><div class="v" id="kLOffen">–</div><div class="f" id="fLOffen"></div></div>
       <div class="card kpi"><div class="l">Neu – noch nicht kontaktiert</div><div class="v" id="kLNeu">–</div><div class="f" id="fLNeu"></div></div>
       <div class="card kpi"><div class="l">Abschlussquote</div><div class="v" id="kLQuote">–</div><div class="f" id="fLQuote"></div></div>
       <div class="card kpi"><div class="l">Leads diesen Monat</div><div class="v" id="kLMonat">–</div><div class="f" id="fLMonat"></div></div>
     </div>
+    <div class="card"><h3>Leads nach Quelle</h3><div class="sub">Quote = abgeschlossen ÷ (abgeschlossen + abgesagt) · Auftragswert = letzter KV der abgeschlossenen Leads</div><div class="tbl" id="lQuellen"></div></div>
     <div class="lfilter">
       <div class="lstrip" id="lFilter" role="group" aria-label="Status filtern"></div>
       <input id="lSearch" type="search" placeholder="Suchen: Name, Ort, Telefon …" aria-label="Leads durchsuchen">
@@ -354,7 +356,7 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 <div class="modal" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="leadH">
   <form id="leadForm" autocomplete="off">
     <h3 id="leadH">Lead hinzufügen</h3>
-    <div class="hint">Für Anfragen per Telefon, WhatsApp, Website oder Empfehlung. ImmoScout24 kommt automatisch.</div>
+    <div class="hint">Für Anfragen per Telefon, WhatsApp oder Empfehlung. ImmoScout24 und das Website-Formular kommen automatisch.</div>
     <label for="lfName">Name</label><input id="lfName" required>
     <div class="two">
       <div><label for="lfTel">Telefon</label><input id="lfTel" type="tel"></div>
@@ -362,7 +364,7 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
       <div><label for="lfVon">Von (Ort)</label><input id="lfVon" placeholder="z. B. Wuppertal-Elberfeld"></div>
       <div><label for="lfNach">Nach (Ort)</label><input id="lfNach"></div>
       <div><label for="lfDatum">Umzugsdatum</label><input id="lfDatum" type="date"></div>
-      <div><label for="lfQuelle">Quelle</label><select id="lfQuelle"><option>Telefon</option><option>WhatsApp</option><option>Website</option><option>Empfehlung</option><option>ImmoScout24</option><option>Sonstige</option></select></div>
+      <div><label for="lfQuelle">Quelle</label><select id="lfQuelle"><option>Telefon</option><option>WhatsApp</option><option>Google Ads</option><option>Google Profil</option><option>Website</option><option>Empfehlung</option><option>ImmoScout24</option><option>Sonstige</option></select></div>
     </div>
     <label for="lfNotiz">Notiz</label><textarea id="lfNotiz" rows="2"></textarea>
     <div class="row"><button type="button" class="btn sec" id="leadCancel">Abbrechen</button><button class="btn" type="submit">Speichern</button></div>
@@ -534,21 +536,60 @@ function parseIS24(j){
     km: km ? parseFloat(km.replace(/\./g,"").replace(",", ".")) : null,
     extras: [...new Set([...ja(aus), ...ja(ein)])], info: besch ? besch.replace(/-{5,}[\s\S]*$/, "").trim().slice(0, 800) : "" };
 }
+// Website-Anfragen (Web3Forms-Mails) lesen. Schickt die Website ein Feld "gclid" mit, ist die Quelle "Google Ads".
+const ent = s => String(s||"").replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d))
+  .replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
+const w3key = s => ent(String(s).replace(/<[^>]+>/g," ")).replace(/[^\p{L}\p{N}() _-]/gu,"").replace(/\s+/g," ").trim().toLowerCase();
+function w3fFields(j){
+  const f = {}, html = findPart(j.payload, "text/html");
+  if(html) for(const m of html.matchAll(/<div[^>]*font-weight:\s*bold[^>]*>([\s\S]*?)<\/div>\s*<div[^>]*>([\s\S]*?)<\/div>/gi)) f[w3key(m[1])] = ent(m[2].replace(/<[^>]+>/g," ")).replace(/\s+/g," ").trim();
+  if(!Object.keys(f).length){ const t = findPart(j.payload, "text/plain"); for(const m of t.matchAll(/^(.+?)\s:\s(.*)$/gm)) f[w3key(m[1])] = m[2].trim(); }
+  return f;
+}
+function parseW3F(j){
+  const f = w3fFields(j); if(!Object.keys(f).length) return null;
+  const leer = v => !v || v === "—" || v === "-" || /^keine( angegeben)?$/i.test(v);
+  const g = (...names) => { for(const n of names){ const k = Object.keys(f).find(k => k === n || k.startsWith(n)); if(k && !leer(f[k])) return f[k]; } return ""; };
+  const iso = s => { const r = /(\d{2})\.(\d{2})\.(\d{4})/.exec(s||""); return r ? `${r[3]}-${r[2]}-${r[1]}` : (/^\d{4}-\d{2}-\d{2}/.test(s||"") ? s.slice(0, 10) : ""); };
+  // "2. OG · Aufzug: ja" (neues Formular) oder getrennte Felder Stockwerk/Aufzug (altes Formular)
+  const etAuf = s => { const m = /^(.*?)\s*·\s*Aufzug:\s*(\S+)/i.exec(s||""); return m ? { etage: m[1].replace(/Etage \?/, "").trim(), aufzug: m[2] } : { etage:"", aufzug:"" }; };
+  const aus = etAuf(g("auszug etage")), ein = etAuf(g("einzug etage"));
+  const woher = g("woher"), zeitraum = g("zeitraum", "wunschtermin", "umzugsdatum");
+  const gclid = g("gclid", "google-klick-id") || (/gclid:\s*([\w-]+)/i.exec(woher) || [])[1] || "";
+  const src = g("utm_source", "utm source").toLowerCase(), med = g("utm_medium", "utm medium").toLowerCase();
+  const google = !!gclid || /google ads/i.test(woher) || (src.includes("google") && /cpc|paid|ads/.test(med));
+  const extras = g("extras"), nachricht = g("nachricht");
+  return { id:"web-" + j.id, quelle: google ? "Google Ads" : "Website", mid:j.id, eingang:new Date(+j.internalDate).toISOString(),
+    name:g("kunde", "name"), tel:g("telefon"), mail:g("e-mail", "email"), datum:iso(zeitraum),
+    art:g("was zieht um", "art", "umzugsart"),
+    von:{ ort:g("von (", "auszug", "startort") || f["von"] || "", zimmer:g("zimmer", "größe", "groesse"), etage:aus.etage || g("stockwerk", "etage"), aufzug:aus.aufzug || g("aufzug") },
+    nach:{ ort:g("nach (", "einzug", "zielort") || f["nach"] || "", etage:ein.etage, aufzug:ein.aufzug },
+    km:null, extras: extras ? extras.split(/,\s*/) : [], info:[zeitraum && "Zeitraum: " + zeitraum, nachricht].filter(Boolean).join(" · "),
+    gclid, seite:g("seite", "landingpage"), woher, kampagne:g("utm_campaign", "utm campaign") };
+}
+// Website-Import erst ab Einführung (09.12.2026), damit alte Testanfragen nicht als Leads auftauchen
+const LEAD_QUELLEN_MAIL = [
+  { q:'from:noreply@immobilienscout24.de subject:Umzugsanfrage newer_than:120d', parse:parseIS24, name:"ImmoScout24" },
+  { q:'from:web3forms.com subject:Anfrage after:2026/12/09', parse:parseW3F, name:"Website" } ];
 async function importLeads(){
   if(!gToken || Date.now() > gExp || !zcfg.token) return;
-  try{
-    const ids = await listIds('from:noreply@immobilienscout24.de subject:Umzugsanfrage newer_than:120d', 100);
-    const known = new Set(Object.values(leads.leads||{}).map(l => l.mid).filter(Boolean));
-    const neu = ids.filter(m => !known.has(m.id)); if(!neu.length) return;
-    const found = (await pool(neu, 4, async m => { try{ return parseIS24(await gapi(`messages/${m.id}?format=full`)); }catch(e){ return null; } })).filter(Boolean);
-    const fresh = found.filter(p => !(leads.leads||{})[p.id]);
-    if(!found.length) return;
-    await saveLeads(b => found.forEach(p => {
-      if(!b.leads[p.id]) b.leads[p.id] = { ...p, status:"neu", notiz:"", verlauf:[{ s:"neu", at:p.eingang }] };
-      else if(!b.leads[p.id].mid) b.leads[p.id].mid = p.mid;
-    }), `Leads: ${found.length} ImmoScout24-Anfrage(n) übernommen`);
-    if(fresh.length) toast(`${fresh.length} neue${fresh.length > 1 ? "" : "r"} Lead${fresh.length > 1 ? "s" : ""} von ImmoScout24`);
-  }catch(e){ console.error("Lead-Import", e); }
+  const known = new Set(Object.values(leads.leads||{}).map(l => l.mid).filter(Boolean));
+  for(const src of LEAD_QUELLEN_MAIL){
+    try{
+      const ids = await listIds(src.q, 100);
+      const neu = ids.filter(m => !known.has(m.id)); if(!neu.length) continue;
+      const found = (await pool(neu, 4, async m => { try{ return src.parse(await gapi(`messages/${m.id}?format=full`)); }catch(e){ return null; } })).filter(Boolean);
+      const fresh = found.filter(p => !(leads.leads||{})[p.id]);
+      if(!found.length) continue;
+      await saveLeads(b => found.forEach(p => {
+        if(!b.leads[p.id]) b.leads[p.id] = { ...p, status:"neu", notiz:"", verlauf:[{ s:"neu", at:p.eingang }] };
+        else if(!b.leads[p.id].mid) b.leads[p.id].mid = p.mid;
+      }), `Leads: ${found.length} ${src.name}-Anfrage(n) übernommen`);
+      found.forEach(p => known.add(p.mid));
+      if(fresh.length){ const ga = fresh.filter(p => p.quelle === "Google Ads").length;
+        toast(`${fresh.length} neue${fresh.length > 1 ? "" : "r"} Lead${fresh.length > 1 ? "s" : ""} von ${src.name}${ga ? ` (${ga} über Google Ads)` : ""}`); }
+    }catch(e){ console.error("Lead-Import " + src.name, e); }
+  }
 }
 
 /* ---------- Vivid (über GitHub Action abgeholt) ---------- */
@@ -933,6 +974,21 @@ function werBox(l){
   return `<div class="wer">${LEUTE.map(p => { const x = k[p.k] || {};
     return `<div class="wr"><span class="who">${p.l}</span><button type="button" class="kbtn" data-id="${esc(l.id)}" data-p="${p.k}" data-v="soll" aria-pressed="${x.s === "soll"}">Soll sich melden</button><button type="button" class="kbtn" data-id="${esc(l.id)}" data-p="${p.k}" data-v="done" aria-pressed="${x.s === "done"}">Hat sich gemeldet</button><label class="preis">Preis <input class="kpreis" data-id="${esc(l.id)}" data-p="${p.k}" inputmode="decimal" placeholder="€" value="${esc(x.preis || "")}" aria-label="Preis von ${p.l}"> €</label></div>`; }).join("")}</div>`;
 }
+const QUELLEN = ["Google Ads","Website","Google Profil","Telefon","WhatsApp","Empfehlung","ImmoScout24","Sonstige"];
+function qSelect(l){ const q = l.quelle || "Sonstige", opts = QUELLEN.includes(q) ? QUELLEN : [q, ...QUELLEN];
+  return `<select class="lq" data-id="${esc(l.id)}" aria-label="Quelle von ${esc(l.name)}">${opts.map(o => `<option${o === q ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`; }
+// Auftragswert eines Leads = letzter Kostenvoranschlag
+const lWert = l => { const k = (l.kvs||[]).slice(-1)[0]; return k ? (+k.betrag || 0) : 0; };
+function renderQuellen(all){
+  const by = {}; all.forEach(l => { const q = l.quelle || "Sonstige"; (by[q] = by[q] || []).push(l); });
+  const rows = Object.entries(by).map(([q, ls]) => { const c = k => ls.filter(l => l.status === k).length, geb = ls.filter(l => l.status === "gebucht");
+    const dec = c("gebucht") + c("verloren");
+    return { q, n:ls.length, sch:c("schmutz"), geb:geb.length, quote: dec ? c("gebucht") / dec : null, wert:geb.reduce((s, l) => s + lWert(l), 0) }; })
+    .sort((a, b) => b.n - a.n);
+  $("#lQuellen").innerHTML = rows.length ? `<table><thead><tr><th>Quelle</th><th class="n">Leads</th><th class="n">Schmutz</th><th class="n">Abgeschl.</th><th class="n">Quote</th><th class="n">Auftragswert</th></tr></thead><tbody>${rows.map(r =>
+    `<tr><td>${esc(r.q)}</td><td class="n">${r.n}</td><td class="n">${r.sch}</td><td class="n"><b>${r.geb}</b></td><td class="n">${r.quote == null ? "–" : pct(r.quote)}</td><td class="n">${r.wert ? eur0(r.wert) : "–"}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">Noch keine Leads</div>`;
+}
 const GRUENDE = ["Nur Preisvergleich","Nicht erreichbar","Falsche Kontaktdaten","Außerhalb Einsatzgebiet","Doppelte Anfrage","Sonstiges"];
 const lst = k => LST.find(s => s.k === k) || LST[0];
 const LOPEN = new Set(["neu","kontaktiert","bilder","angebot","nachgefasst"]);
@@ -968,7 +1024,7 @@ function leadCard(l){
   const last = (l.verlauf||[]).slice(-1)[0];
   const grund = l.status === "schmutz" ? `<select class="lgrund" data-id="${esc(l.id)}" aria-label="Grund für Schmutz"><option value="">Grund wählen …</option>${GRUENDE.map(g => `<option${g === l.grund ? " selected" : ""}>${g}</option>`).join("")}</select>` : "";
   return `<div class="card lcard${l.status === "schmutz" ? " schmutz" : ""}" data-lid="${esc(l.id)}" style="border-left:4px solid ${s.c}">
-    <div class="hd"><div><b class="nm">${esc(l.name || "Ohne Namen")}</b>${ageTag(l)}${fuTag(l)}<span class="ktags">${kTags(l)}</span><div class="muted">${esc(l.quelle || "")}${l.eingang ? " · Eingang " + esc(fmtD(l.eingang)) : ""}</div></div>${stSelect(l)}</div>
+    <div class="hd"><div><b class="nm">${esc(l.name || "Ohne Namen")}</b>${ageTag(l)}${fuTag(l)}<span class="ktags">${kTags(l)}</span><div class="muted">${qSelect(l)}${l.gclid ? ' <span class="tag ok" title="Google-Klick-ID vorhanden">Google-Klick</span>' : ""}${l.eingang ? " · Eingang " + esc(fmtD(l.eingang)) : ""}${l.seite ? " · " + esc(l.seite) : ""}</div></div>${stSelect(l)}</div>
     <dl>
       <dt>Umzug</dt><dd><b>${l.datum ? esc(fmtD(l.datum)) : "–"}</b>${l.km != null ? " · " + n1(l.km) + " km" : ""}${l.abrechnung && l.abrechnung !== "Privat" ? ` · <span class="tag warn">Zahlt: ${esc(l.abrechnung)}</span>` : ""}</dd>
       <dt>Von</dt><dd>${esc(adr(v)) || "–"}${det(v) ? `<div class="muted">${esc(det(v))}</div>` : ""}</dd>
@@ -1004,8 +1060,9 @@ function renderLeads(){
   setKpi("LQuote", dec ? pct(cnt("gebucht") / dec) : "–", `${cnt("gebucht")} abgeschlossen · ${cnt("verloren")} abgesagt · Schmutz zählt nicht`);
   const m0 = new Date(); m0.setDate(1); m0.setHours(0,0,0,0);
   setKpi("LMonat", String(all.filter(l => l.eingang && new Date(l.eingang) >= m0).length), `seit 1. ${MON[m0.getMonth()]} · ${all.length} insgesamt${cnt("schmutz") ? " · " + cnt("schmutz") + " Schmutz (" + pct(cnt("schmutz") / all.length) + ")" : ""}`);
+  renderQuellen(all);
   const soll = p => all.filter(l => l.kontakt && l.kontakt[p] && l.kontakt[p].s === "soll" && LOPEN.has(l.status));
-  const fl = [{ k:"offen", l:"Offen", n:open.length, c:"#2B1740" }, { k:"nachfassen", l:"Nachfassen fällig", n:due.length, c:"#c0392b" }, ...LEUTE.map(p => ({ k:"soll-" + p.k, l:p.l + " soll", n:soll(p.k).length, c:"#e7a33e" })), ...LST.map(s => ({ ...s, n:cnt(s.k) })), { k:"alle", l:"Alle", n:all.length, c:"#8a82a0" }];
+  const fl =[{ k:"offen", l:"Offen", n:open.length, c:"#2B1740" }, { k:"nachfassen", l:"Nachfassen fällig", n:due.length, c:"#c0392b" }, ...LEUTE.map(p => ({ k:"soll-" + p.k, l:p.l + " soll", n:soll(p.k).length, c:"#e7a33e" })), ...LST.map(s => ({ ...s, n:cnt(s.k) })), { k:"alle", l:"Alle", n:all.length, c:"#8a82a0" }];
   $("#lFilter").innerHTML = fl.map(f => `<button type="button" class="lchip" data-f="${f.k}" aria-pressed="${f.k === lFilter}"><i style="background:${f.c}"></i>${f.l}<b>${f.n}</b></button>`).join("");
   const q = ($("#lSearch").value || "").trim().toLowerCase();
   let list = lFilter === "alle" ? all : lFilter === "offen" ? open : lFilter === "nachfassen" ? due : lFilter.startsWith("soll-") ? soll(lFilter.slice(5)) : all.filter(l => l.status === lFilter);
@@ -1313,6 +1370,8 @@ document.addEventListener("change", e => {
   const kp = e.target.closest("input.kpreis");
   if(kp){ const v = kp.value.replace(/[^\d,.]/g, "").replace(",", "."), id = kp.dataset.id, p = kp.dataset.p;
     changeLead(id, l => { l.kontakt = l.kontakt || {}; (l.kontakt[p] = l.kontakt[p] || {}).preis = v; }, `Lead: Preis ${p}`); return; }
+  const lq = e.target.closest("select.lq");
+  if(lq){ const v = lq.value, id = lq.dataset.id; changeLead(id, l => { l.quelle = v; }, `Lead: Quelle ${v}`); return; }
   const g = e.target.closest("select.lgrund");
   if(g){ const v = g.value, id = g.dataset.id; changeLead(id, l => { l.grund = v; }, "Lead: Schmutz-Grund"); return; }
   const t = e.target.closest("textarea.lnote");
