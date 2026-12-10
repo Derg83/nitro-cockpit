@@ -8,10 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nitro Cockpit">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <title>Nitro Umzug · Cockpit</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<script src="vendor/chart-4.4.4.umd.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
@@ -1122,7 +1123,7 @@ const isoDmy = s => s ? s.split("-").reverse().join(".") : "";
 const u8b64 = u8 => { let bin = ""; for(let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); };
 function loadJsPDF(){
   if(window.jspdf) return Promise.resolve();
-  return jsPdfP = jsPdfP || new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = ok; s.onerror = () => { jsPdfP = null; no(new Error("PDF-Baustein nicht geladen (Internet?)")); }; document.head.appendChild(s); });
+  return jsPdfP = jsPdfP || new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/jspdf-2.5.1.umd.min.js"; s.onload = ok; s.onerror = () => { jsPdfP = null; no(new Error("PDF-Baustein nicht geladen (Internet?)")); }; document.head.appendChild(s); });
 }
 async function saveJson(path, init, mut, msg){
   for(let i = 0; i < 4; i++){
