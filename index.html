@@ -295,7 +295,7 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 
   <div class="grid g2e" style="margin-top:14px">
     <div class="card"><h3>Nächste Einsätze</h3><div class="sub">Offene Zettel ab heute</div><div class="tbl" id="tNext"></div></div>
-    <div class="card"><h3>Offene Forderungen</h3><div class="sub">Abgerechnet, aber noch nicht bezahlt</div><div class="tbl" id="tOffen"></div></div>
+    <div class="card"><h3>Offene Forderungen</h3><div class="sub">Abgerechnet, aber noch nicht bezahlt – Tage zählen ab Versand der Rechnungsmail</div><div class="tbl" id="tOffen"></div></div>
   </div>
 
   <div class="sec-h"><h2>Konto</h2><small id="vividTxt">Vivid Business · nur lesend</small></div>
@@ -450,6 +450,7 @@ let cache = ls.get(LS.cache, { auftraege:[], kunden:[], at:null });
 let mail = ls.get(LS.mail, { msgs:{}, unread:null, at:null });
 let vivid = ls.get("nd_vivid", { konten:[], umsaetze:[], abgerufen:null });
 let leads = ls.get("nd_leads", { leads:{} });
+let reMails = ls.get("nd_remails", { mails:{} });   // verschickte Rechnungsmails (data/rechnungsmails.json)
 let lFilter = "offen";
 let lOrd = { page:null, home:null }, lSticky = new Set(), lFlash = null;
 const resetLV = () => { lOrd = { page:null, home:null }; lSticky.clear(); };
@@ -622,7 +623,7 @@ function initGoogle(){
       if(r.error){ dot("Gmail","err","Gmail: " + r.error); return; }
       gToken = r.access_token; gExp = Date.now() + (r.expires_in - 120) * 1000;
       ls.set("nd_gt", { t:gToken, e:gExp });
-      ls.set("nd_gok", true); renderConnect(); loadMail().then(renderAll);
+      ls.set("nd_gok", true); renderConnect(); loadMail().then(syncReMails).then(renderAll);
     }
   });
   return true;
@@ -676,6 +677,53 @@ async function loadMail(){
     mail.at = new Date().toISOString(); ls.set(LS.mail, mail);
     dot("Gmail","ok","Gmail · " + hhmm(new Date()));
   }catch(e){ dot("Gmail","err", gToken ? "Gmail: " + e.message : "Gmail: tippen zum Anmelden"); }
+}
+
+/* ---------- Rechnungsmails: wann ging welche Rechnung raus? ----------
+   Das Alter einer offenen Rechnung zählt ab dem Versand der Rechnungsmail, nicht ab Einsatz oder Rechnungsdatum.
+   Gmail liefert nur die letzten 31 Tage und nur auf angemeldeten Geräten, deshalb werden Treffer im Daten-Repo gemerkt. */
+const RE_NR = /RE\d{4}-\d{3,}/i;
+const istReMail = m => (m.labels||[]).includes("SENT") && !(m.labels||[]).includes("DRAFT") && /rechnung/i.test(m.subj||"") && RE_NR.test(m.subj||"")
+  && !/^\s*(re|aw|wg|fwd?)\s*:/i.test(m.subj) && !/erinnerung|mahnung/i.test(m.subj);
+async function loadReMails(){
+  if(!zcfg.token) return;
+  try{ const f = await ghFile("data/rechnungsmails.json"); if(f){ reMails = { mails:f.mails||{} }; ls.set("nd_remails", reMails); } }
+  catch(e){ console.error(e); }
+}
+async function syncReMails(){
+  const neu = Object.values(mail.msgs||{}).filter(m => istReMail(m) && !reMails.mails[m.id]);
+  if(!neu.length) return;
+  const add = b => neu.forEach(m => { b.mails[m.id] = { ts:m.ts, betreff:m.subj }; });
+  add(reMails); ls.set("nd_remails", reMails);
+  if(!zcfg.token) return;
+  try{
+    for(let i = 0; i < 3; i++){
+      const cur = await ghGet("data/rechnungsmails.json");
+      const base = cur ? cur.data : {}; base.mails = base.mails || {}; add(base);
+      const r = await fetch(ghUrl("data/rechnungsmails.json"), { method:"PUT", headers:ghHeaders(),
+        body: JSON.stringify({ message:"Cockpit: Rechnungsmails aktualisiert", content:b64enc(JSON.stringify(base, null, 1) + "\n"), ...(cur ? { sha:cur.sha } : {}) }) });
+      if(r.ok){ reMails = { mails:base.mails }; ls.set("nd_remails", reMails); return; }
+      if(r.status !== 409 && r.status !== 422) throw new Error("GitHub " + r.status);
+    }
+  }catch(e){ console.error(e); }
+}
+// Versandzeit der Rechnung zu einem Zettel (ms) oder null. Korrigierte Rechnung zählt ab der Korrektur, sonst ab der ersten Mail.
+function versandt(a){
+  if(!a.re_nr) return null;
+  const nr = a.re_nr.toUpperCase();
+  let l = Object.values(reMails.mails||{}).filter(m => (RE_NR.exec(m.betreff)||[""])[0].toUpperCase() === nr);
+  // Nummer versehentlich doppelt vergeben: über das Einsatzdatum im Betreff unterscheiden
+  if(new Set(live().filter(x => (x.re_nr||"").toUpperCase() === nr).map(x => kKey(x.kunde))).size > 1){
+    const [, mo, t] = (a.datum||"").split("-"); l = l.filter(m => m.betreff.includes(`${t}.${mo}.`));
+  }
+  const korr = l.filter(m => /korrigiert|korrektur/i.test(m.betreff));
+  return korr.length ? Math.max(...korr.map(m => m.ts)) : l.length ? Math.min(...l.map(m => m.ts)) : null;
+}
+// Kalendertage seit Versand, null = noch keine Mail raus
+function reAlter(a){
+  const v = versandt(a); if(v == null) return null;
+  const t0 = x => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  return Math.max(0, Math.round((t0(Date.now()) - t0(v)) / 864e5));
 }
 
 /* ---------- Auswertung Zettel ---------- */
@@ -765,8 +813,8 @@ function openDet(k){
       b: eTable(done, [{h:"Betrag", v:B}], [eur(um)]) },
     Bezahlt: { t:"Bezahlt", v:eur(bez), c:`Summe der Einsätze, die in der Zettel-App als bezahlt abgehakt sind · ${zr}.<div class="eq">${eur(bez)} ÷ ${eur(um)} Umsatz = ${um ? pct(bez/um) : "–"}</div>`,
       b: eTable(done.filter(a => art(a) === "bezahlt"), [{h:"Betrag", v:B}], [eur(bez)]) + (done.some(a => art(a) !== "bezahlt") ? `<h4>Noch nicht bezahlt (${eur(um - bez)})</h4>` + eTable(done.filter(a => art(a) !== "bezahlt"), [{h:"Betrag", v:B}], [eur(um - bez)]) : "") },
-    Offen: { t:"Offene Forderungen", v:eur(offS), c:`Einsätze mit Rechnung (abgerechnet), die noch nicht als bezahlt abgehakt sind. Gilt immer für den gesamten Zeitraum, egal welcher Filter oben gewählt ist.<div class="eq">${off.length} Rechnungen = ${eur(offS)}</div>`,
-      b: eTable(off, [{h:"Alter", v:a => { const r = a.re_datum ? new Date(a.re_datum.split(".").reverse().join("-")) : new Date(a.datum); return Math.max(0, Math.floor((Date.now()-r)/864e5)) + " T."; }}, {h:"Betrag", v:B}], ["", eur(offS)]) },
+    Offen: { t:"Offene Forderungen", v:eur(offS), c:`Einsätze mit Rechnung (abgerechnet), die noch nicht als bezahlt abgehakt sind. Gilt immer für den gesamten Zeitraum, egal welcher Filter oben gewählt ist. Die Tage zählen ab dem Versand der Rechnungsmail.<div class="eq">${off.length} Rechnungen = ${eur(offS)}</div>`,
+      b: eTable(off, [{h:"Seit Mail", v:a => { const t = reAlter(a); return t == null ? "keine Mail" : t + " T."; }}, {h:"Betrag", v:B}], ["", eur(offS)]) },
     Abr: { t:"Noch abzurechnen", v:eur(abrS), c:`Vergangene Einsätze ohne Rechnungsnummer und nicht als abgerechnet markiert (gesamter Zeitraum).<div class="eq">${abr.length} Einsätze = ${eur(abrS)}</div>`,
       b: eTable(abr, [{h:"Betrag", v:B}], [eur(abrS)]) },
     Eins: { t:"Einsätze", v:String(done.length), c:`Zettel mit Datum bis heute zählen als abgeschlossen, spätere als geplant · ${zr}.<div class="eq">${done.length} abgeschlossen + ${geplant.length} geplant</div>`,
@@ -857,12 +905,11 @@ function renderZettel(){
   }).join("")}</tbody></table>` : `<div class="empty">Keine geplanten Einsätze</div>`;
 
   // Offene Forderungen
-  const offL = [...off].sort((a,b)=>(a.datum||"").localeCompare(b.datum||""));
-  $("#tOffen").innerHTML = offL.length ? `<table><thead><tr><th>Rechnung</th><th>Kunde</th><th class="n">Alter</th><th class="n">Betrag</th></tr></thead><tbody>${offL.map(a => {
-    const ref = a.re_datum ? new Date(a.re_datum.split(".").reverse().join("-")) : new Date(a.datum);
-    const age = Math.max(0, Math.floor((Date.now() - ref) / 864e5));
-    const cls = age > 30 ? "bad" : age > 14 ? "warn" : "ok";
-    return `<tr><td>${esc(a.re_nr || "–")}<div class="muted">Einsatz ${esc(fmtD(a.datum))}</div></td><td>${esc(kurz(kundeName(a.kunde)))}</td><td class="n"><span class="tag ${cls}">${age} Tage</span></td><td class="n"><b>${eur(betrag(a))}</b></td></tr>`;
+  const offL = [...off].sort((a,b)=>(versandt(a) ?? Infinity) - (versandt(b) ?? Infinity) || (a.datum||"").localeCompare(b.datum||""));
+  $("#tOffen").innerHTML = offL.length ? `<table><thead><tr><th>Rechnung</th><th>Kunde</th><th class="n">Seit Mail</th><th class="n">Betrag</th></tr></thead><tbody>${offL.map(a => {
+    const v = versandt(a), age = reAlter(a);
+    const cls = age == null ? "warn" : age > 30 ? "bad" : age > 14 ? "warn" : "ok";
+    return `<tr><td>${esc(a.re_nr || "–")}<div class="muted">Einsatz ${esc(fmtD(a.datum))}${v ? `<br>Mail raus ${esc(fmtD(v))}` : ""}</div></td><td>${esc(kurz(kundeName(a.kunde)))}</td><td class="n"><span class="tag ${cls}">${age == null ? "keine Mail" : age === 1 ? "1 Tag" : age + " Tage"}</span></td><td class="n"><b>${eur(betrag(a))}</b></td></tr>`;
   }).join("")}<tr><td colspan="3"><b>Summe</b></td><td class="n"><b>${eur(offS)}</b></td></tr></tbody></table>` : `<div class="empty">Keine offenen Rechnungen – alles bezahlt ✓</div>`;
 }
 
@@ -1362,7 +1409,7 @@ $("#setForm").addEventListener("submit", async e => {
   e.preventDefault();
   zcfg = { ...zcfg, owner:$("#sOwner").value.trim(), repo:$("#sRepo").value.trim(), token:$("#sToken").value.trim() }; ls.set(LS.zcfg, zcfg);
   dcfg = { clientId:$("#sClient").value.trim() }; ls.set(LS.dcfg, dcfg); tokenClient = null;
-  $("#setModal").classList.remove("open"); renderConnect(); await Promise.all([loadZettel(), loadVivid(), loadLeads()]); renderAll();
+  $("#setModal").classList.remove("open"); renderConnect(); await Promise.all([loadZettel(), loadVivid(), loadLeads(), loadReMails()]); renderAll();
 });
 $("#connectBox").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act === "set") openSet(); else connectGmail(false); });
 $("#pGmail").addEventListener("click", () => gToken ? refresh() : connectGmail(false));
@@ -1428,7 +1475,7 @@ let busy = false, lastRun = 0;
 async function refresh(manual){
   if(busy) return; busy = true;
   lastRun = Date.now();
-  try{ await Promise.all([loadZettel(), loadMail(), loadVivid(), loadLeads()]); await importLeads(); renderAll(); if(manual) toast("Aktualisiert"); } finally { busy = false; }
+  try{ await Promise.all([loadZettel(), loadMail(), loadVivid(), loadLeads(), loadReMails()]); await syncReMails(); await importLeads(); renderAll(); if(manual) toast("Aktualisiert"); } finally { busy = false; }
 }
 { const s = ls.get("nd_gt", null); if(s && s.e > Date.now()){ gToken = s.t; gExp = s.e; } }
 renderConnect(); renderAll(); route(); refresh();
