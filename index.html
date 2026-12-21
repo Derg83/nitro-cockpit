@@ -1124,12 +1124,14 @@ function renderLeads(){
   setKpi("LMonat", String(all.filter(l => l.eingang && new Date(l.eingang) >= m0).length), `${all.length} gesamt${cnt("schmutz") ? " · " + pct(cnt("schmutz") / all.length) + " Schmutz" : ""}`);
   renderQuellen(all);
   const soll = p => all.filter(l => l.kontakt && l.kontakt[p] && l.kontakt[p].s === "soll" && LOPEN.has(l.status));
-  const fl =[{ k:"offen", l:"Offen", n:open.length, c:"#2B1740" }, { k:"nachfassen", l:"Nachfassen fällig", n:due.length, c:"#c0392b" }, ...LEUTE.map(p => ({ k:"soll-" + p.k, l:p.l + " soll", n:soll(p.k).length, c:"#e7a33e" })), { sep:1, n:1 }, ...LST.map(s => ({ ...s, n:cnt(s.k) })), { sep:1, n:1 }, { k:"alle", l:"Alle", n:all.length, c:"#8a82a0" }];
+  const neu = all.filter(l => l.status === "neu");
+  const fl =[{ k:"offen", l:"Offen / Neu", n:neu.length, c:"#2B1740" }, { k:"nachfassen", l:"Nachfassen fällig", n:due.length, c:"#c0392b" }, ...LEUTE.map(p => ({ k:"soll-" + p.k, l:p.l + " soll", n:soll(p.k).length, c:"#e7a33e" })), { sep:1, n:1 }, ...LST.filter(s => s.k !== "neu").map(s => ({ ...s, n:cnt(s.k) })), { sep:1, n:1 }, { k:"alle", l:"Alle", n:all.length, c:"#8a82a0" }];
   const chip = f => f.sep ? `<span class="sep"></span>` : `<button type="button" class="lchip" data-f="${f.k}" aria-pressed="${f.k === lFilter}"><i style="background:${f.c}"></i>${f.l}<b>${f.n}</b></button>`;
   $("#lFilter").innerHTML = fl.filter(f => f.n || f.k === lFilter || f.k === "offen" || f.k === "alle").map(chip).join("");
   const q = ($("#lSearch").value || "").trim().toLowerCase();
-  let list = lFilter === "alle" ? all : lFilter === "offen" ? open : lFilter === "nachfassen" ? due : lFilter.startsWith("soll-") ? soll(lFilter.slice(5)) : all.filter(l => l.status === lFilter);
-  list = list.concat(all.filter(l => lSticky.has(l.id) && !list.includes(l)));
+  let list = lFilter === "alle" ? all : lFilter === "offen" ? neu : lFilter === "nachfassen" ? due : lFilter.startsWith("soll-") ? soll(lFilter.slice(5)) : all.filter(l => l.status === lFilter);
+  // In "Offen / Neu" verschwindet ein Lead sofort, sobald er einen Status bekommt
+  if(lFilter !== "offen") list = list.concat(all.filter(l => lSticky.has(l.id) && !list.includes(l)));
   if(q) list = list.filter(l => JSON.stringify([l.name, l.tel, l.mail, l.von, l.nach, l.notiz, l.quelle]).toLowerCase().includes(q));
   $("#lCards").innerHTML = list.length ? stable(list, "page").map(leadCard).join("") : `<div class="card empty">Keine Leads in dieser Auswahl</div>`;
   if(lFlash && Date.now() - lFlash.t < 1500) document.querySelectorAll(`[data-lid="${lFlash.id}"]`).forEach(el => el.classList.add("flash"));
