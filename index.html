@@ -140,6 +140,7 @@ select.st{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--l
 select.st[data-s="neu"]{border-color:#7a5bb5;background:#f3effa}
 select.st[data-s="kontaktiert"]{border-color:#5b7fc7;background:#eef2fb}
 select.st[data-s="bilder"]{border-color:#3e9c9a;background:#e6f4f4}
+select.st[data-s="besichtigung"]{border-color:#c2569b;background:#fbecf5}
 select.st[data-s="angebot"]{border-color:#e7a33e;background:#fdf4e4}
 select.st[data-s="nachgefasst"]{border-color:#d9822b;background:#fcebdc}
 select.st[data-s="gebucht"]{border-color:#1f8a5b;background:#e4f5ed}
@@ -229,6 +230,9 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 @media (max-width:700px){#detModal{align-items:flex-end;padding:0}.modal .dbox{border-radius:18px 18px 0 0;max-height:85vh;padding:18px 14px 22px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 .toast.show{opacity:1;transform:translateX(-50%)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
+.toast button{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:8px;padding:5px 10px;background:#fff;color:var(--ink);cursor:pointer}
+.btn.weg{margin-left:auto;background:#f8ecea;color:#8a3b2e}
 .skel{color:transparent!important;background:linear-gradient(90deg,#eeebf3,#f7f5fa,#eeebf3);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
@@ -442,7 +446,8 @@ const n1 = x => (x||0).toLocaleString("de-DE",{maximumFractionDigits:1});
 const pct = x => (x||0).toLocaleString("de-DE",{style:"percent",maximumFractionDigits:0});
 const WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
 const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
-function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2600); }
+function toastAct(t, lab, fn){ const el=$("#toast"); el.textContent=t; const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.onclick=()=>{ el.classList.remove("show","act"); fn(); }; el.append(b); el.classList.add("show","act"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show","act"),7000); }
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.remove("act"); el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2600); }
 
 let zcfg = ls.get(LS.zcfg, { owner:"Derg83", repo:"nitro-zettel-daten", token:"" });
 let dcfg = ls.get(LS.dcfg, { clientId:"" });
@@ -1015,6 +1020,7 @@ const LST = [
   { k:"neu", l:"Neu", c:"#7a5bb5" },
   { k:"kontaktiert", l:"Kontaktiert", c:"#5b7fc7" },
   { k:"bilder", l:"Bilder da", c:"#3e9c9a" },
+  { k:"besichtigung", l:"Besichtigung", c:"#c2569b" },
   { k:"angebot", l:"KV raus", c:"#e7a33e" },
   { k:"nachgefasst", l:"Nachgefasst", c:"#d9822b" },
   { k:"gebucht", l:"Abgeschlossen", c:"#1f8a5b" },
@@ -1047,8 +1053,8 @@ function renderQuellen(all){
 }
 const GRUENDE = ["Nur Preisvergleich","Nicht erreichbar","Falsche Kontaktdaten","Außerhalb Einsatzgebiet","Doppelte Anfrage","Sonstiges"];
 const lst = k => LST.find(s => s.k === k) || LST[0];
-const LOPEN = new Set(["neu","kontaktiert","bilder","angebot","nachgefasst"]);
-const LORD = { neu:0, kontaktiert:1, bilder:2, angebot:3, nachgefasst:4, gebucht:5, verloren:6, schmutz:7 };
+const LOPEN = new Set(["neu","kontaktiert","bilder","besichtigung","angebot","nachgefasst"]);
+const LORD = { neu:0, kontaktiert:1, bilder:2, besichtigung:3, angebot:4, nachgefasst:5, gebucht:6, verloren:7, schmutz:8 };
 // Nachfassen: 2 Tage nach dem KV anrufen, 3 Tage später (Tag 5) nochmal – danach entscheiden
 const lastAt = (l, k) => { const v = (l.verlauf||[]).filter(x => x.s === k).pop(); return v ? new Date(v.at).getTime() : 0; };
 function fuInfo(l){
@@ -1090,7 +1096,7 @@ function leadCard(l){
     ${l.info ? `<details><summary class="muted">Beschreibung vom Kunden</summary><p>${esc(l.info)}</p></details>` : ""}
     ${grund}
     ${werBox(l)}
-    <div class="acts"><button type="button" class="btn sm red kvbtn" data-id="${esc(l.id)}">KVA erstellen</button>${["angebot","nachgefasst"].includes(l.status) ? `<button type="button" class="btn sm sec fubtn" data-id="${esc(l.id)}">Nachgefasst ✓</button>` : ""}${tn ? `<a class="btn sm tel" href="tel:${esc(tn)}" title="Anrufen">${esc(l.tel)}</a><button type="button" class="btn sm sec kopie" data-t="${esc(l.tel)}">Kopieren</button><a class="btn sm sec" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.mail ? `<a class="btn sm sec" href="mailto:${esc(l.mail)}">E-Mail</a>` : ""}${l.mid ? `<a class="btn sm sec" href="https://mail.google.com/mail/?authuser=${ME}#all/${esc(l.mid)}" target="_blank" rel="noopener">Anfrage öffnen</a>` : ""}</div>
+    <div class="acts"><button type="button" class="btn sm red kvbtn" data-id="${esc(l.id)}">KVA erstellen</button>${["angebot","nachgefasst"].includes(l.status) ? `<button type="button" class="btn sm sec fubtn" data-id="${esc(l.id)}">Nachgefasst ✓</button>` : ""}${tn ? `<a class="btn sm tel" href="tel:${esc(tn)}" title="Anrufen">${esc(l.tel)}</a><button type="button" class="btn sm sec kopie" data-t="${esc(l.tel)}">Kopieren</button><a class="btn sm sec" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.mail ? `<a class="btn sm sec" href="mailto:${esc(l.mail)}">E-Mail</a>` : ""}${l.mid ? `<a class="btn sm sec" href="https://mail.google.com/mail/?authuser=${ME}#all/${esc(l.mid)}" target="_blank" rel="noopener">Anfrage öffnen</a>` : ""}<button type="button" class="btn sm weg wegbtn" data-id="${esc(l.id)}" title="Toten Lead aus der Liste entfernen">🗑 Wegschmeißen</button></div>
     ${kvList(l)}
     <textarea class="lnote" data-id="${esc(l.id)}" rows="2" placeholder="Notiz: z. B. KV geschickt, Rückruf Freitag …" aria-label="Notiz zu ${esc(l.name)}">${esc(l.notiz || "")}</textarea>
     ${last ? `<div class="muted small">Status zuletzt geändert: ${esc(lst(last.s).l)} · ${esc(rel(new Date(last.at).getTime()))}</div>` : ""}
@@ -1349,7 +1355,7 @@ async function createKV(){
     kvRes = { nr, total:d.total, file, path, blob, url:URL.createObjectURL(blob), name, anrede, datum:d.datum, mail:l.mail };
     await changeLead(l.id, x => {
       x.kd_nr = kd; (x.kvs = x.kvs || []).push({ nr, betrag:d.total, datum:dmy(now), pfad:path });
-      if(["neu", "kontaktiert", "bilder"].includes(x.status)){ x.status = "angebot"; (x.verlauf = x.verlauf || []).push({ s:"angebot", at:now.toISOString() }); }
+      if(["neu", "kontaktiert", "bilder", "besichtigung"].includes(x.status)){ x.status = "angebot"; (x.verlauf = x.verlauf || []).push({ s:"angebot", at:now.toISOString() }); }
       x.notiz = [`${nr} erstellt (${eur0(d.total)})`, x.notiz].filter(Boolean).join(" · ");
     }, `Lead: ${nr} erstellt`);
     showKvDone();
@@ -1439,6 +1445,13 @@ document.addEventListener("click", async e => {
   const kq = e.target.closest(".kvpdf"); if(kq){ openKvPdf(kq.dataset.path); return; }
   const cp = e.target.closest(".kopie");
   if(cp){ try{ await navigator.clipboard.writeText(cp.dataset.t); toast("Nummer kopiert"); }catch(err){ toast(cp.dataset.t); } return; }
+  const wb = e.target.closest(".wegbtn");
+  if(wb){ const id = wb.dataset.id, l = leads.leads[id]; if(!l) return; const nm = l.name || "Lead", now = new Date().toISOString();
+    l.geloescht = now; lSticky.delete(id); renderLeads();
+    toastAct(`${nm} weggeschmissen`, "Rückgängig", () => changeLead(id, x => { delete x.geloescht; }, "Lead: zurückgeholt"));
+    try{ await saveLeads(b => { const cur = leads.leads[id]; if(b.leads[id] && cur && cur.geloescht === now) b.leads[id].geloescht = now; }, "Lead: weggeschmissen"); }
+    catch(err){ toast("Nicht gespeichert: " + err.message); await loadLeads(); renderLeads(); }
+    return; }
   const fb = e.target.closest(".fubtn");
   if(fb){ const now = new Date().toISOString(); changeLead(fb.dataset.id, l => { l.status = "nachgefasst"; (l.verlauf = l.verlauf || []).push({ s:"nachgefasst", at:now }); }, "Lead: nachgefasst"); return; }
   const b = e.target.closest(".kbtn"); if(!b) return;
