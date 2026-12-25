@@ -233,6 +233,26 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
 .toast button{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:8px;padding:5px 10px;background:#fff;color:var(--ink);cursor:pointer}
 .btn.weg{margin-left:auto;background:#f8ecea;color:#8a3b2e}
+/* Stunden */
+.sfil{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end}
+.sfil label{font-size:12px;font-weight:700;color:var(--ink2);display:block}
+.sfil input[type=date]{display:block;margin-top:5px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#faf9fc;min-width:140px}
+.schips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.schips .lchip{padding:7px 12px}
+.sline{display:flex;gap:10px;padding:7px 0;border-top:1px solid #f0eef4;font-size:14px;line-height:1.45}
+.sline .k{flex:0 0 150px;color:var(--ink2)}
+.sline .w{flex:1;min-width:0;font-weight:700}
+.sline .w .muted{font-weight:500}
+.scard h3{font-size:17px;margin-bottom:8px}
+.scard .big{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.scard .tbl{margin-top:10px}
+tr.srow{cursor:pointer}
+tr.srow:hover td{background:#faf9fc}
+.sedit .kz{display:none}
+.sedit{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;color:var(--brand2);cursor:pointer;white-space:nowrap}
+.modal label.sgef{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#faf9fc;cursor:pointer}
+.swarn{background:#fdf1dc;color:#8a5200;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:14px}
+@media (max-width:700px){.sfil label{flex:1 1 130px}.sfil input[type=date]{width:100%;min-width:0}.sline{display:block}.sline .k{display:block;font-size:12px}.scard th{white-space:normal;letter-spacing:.02em;font-size:10.5px;vertical-align:bottom}.scard .hm{display:none}.scard .lang{display:none}.scard .sedit .kz{display:inline}#sPre{flex-wrap:wrap;overflow:visible;margin:0;padding:0;-webkit-mask:none;mask:none}.scard td,.scard th{padding-left:5px;padding-right:5px}.tabs a{padding:6px 10px}}
 .skel{color:transparent!important;background:linear-gradient(90deg,#eeebf3,#f7f5fa,#eeebf3);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
@@ -242,7 +262,7 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
   <div class="top-in">
     <div class="logo" aria-label="Nitro Umzug"><b>NITRO</b><span>UMZUG</span></div>
     <div class="ttl"><b>Cockpit</b><span id="nowTxt">–</span></div>
-    <nav class="tabs" aria-label="Ansicht"><a href="#" data-v="home" aria-current="page">Übersicht</a><a href="#leads" data-v="leads">Leads <span class="cnt" id="leadBadge" hidden></span></a></nav>
+    <nav class="tabs" aria-label="Ansicht"><a href="#" data-v="home" aria-current="page">Übersicht</a><a href="#leads" data-v="leads">Leads <span class="cnt" id="leadBadge" hidden></span></a><a href="#stunden" data-v="stunden">Stunden</a></nav>
     <div class="grow"></div>
     <div class="seg" id="range" role="group" aria-label="Zeitraum">
       <button data-r="30" aria-pressed="false">30 Tage</button>
@@ -290,7 +310,7 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
     <div id="hLeads"></div>
   </div>
 
-  <div class="sec-h"><h2>Einsätze &amp; Team</h2><small>Aus den Zetteln</small></div>
+  <div class="sec-h"><h2>Einsätze &amp; Team</h2><small><a href="#stunden">Stunden je Mitarbeiter ansehen →</a></small></div>
   <div class="grid g3">
     <div class="card"><h3>Stunden pro Mitarbeiter</h3><div class="sub">Gearbeitete Stunden im Zeitraum</div><div class="chartbox sm"><canvas id="chMa"></canvas></div></div>
     <div class="card"><h3>Einsätze pro Woche</h3><div class="sub">Anzahl Zettel je Kalenderwoche</div><div class="chartbox sm"><canvas id="chWoche"></canvas></div></div>
@@ -349,6 +369,24 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
     <div class="lcards" id="lCards"></div>
   </div>
 
+  <div id="viewStunden" hidden>
+    <div class="sec-h"><h2>Stunden</h2><small>Aus den Zetteln</small></div>
+    <div class="card">
+      <div class="sfil">
+        <label>Von<input type="date" id="sVon"></label>
+        <label>Bis<input type="date" id="sBis"></label>
+        <div class="lstrip" id="sPre" role="group" aria-label="Zeitraum wählen">
+          <button type="button" class="lchip" data-p="woche">Diese Woche</button>
+          <button type="button" class="lchip" data-p="monat">Dieser Monat</button>
+          <button type="button" class="lchip" data-p="vormonat">Letzter Monat</button>
+          <button type="button" class="lchip" data-p="alles">Alles</button>
+        </div>
+      </div>
+      <div class="schips" id="sMa" role="group" aria-label="Mitarbeiter auswählen"></div>
+    </div>
+    <div class="grid" id="sOut" style="margin-top:14px"></div>
+  </div>
+
   <div class="foot">Daten: Nitro Zettel & Leads (GitHub, privat) · Vivid Business (nur lesend, stündlich) · Gmail (nur lesend) · aktualisiert sich automatisch alle 5 Minuten, solange die Seite offen ist</div>
 </main>
 
@@ -379,6 +417,21 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
     </div>
     <label for="lfNotiz">Notiz</label><textarea id="lfNotiz" rows="2"></textarea>
     <div class="row"><button type="button" class="btn sec" id="leadCancel">Abbrechen</button><button class="btn" type="submit">Speichern</button></div>
+  </form>
+</div>
+<div class="modal" id="sModal" role="dialog" aria-modal="true" aria-labelledby="sH">
+  <form id="sForm" autocomplete="off">
+    <h3 id="sH">–</h3>
+    <div class="hint" id="sInfo"></div>
+    <div id="sNameBox"><label for="sName">Name</label><input id="sName" list="sNamen" placeholder="Wer war das?"><datalist id="sNamen"></datalist></div>
+    <div class="two">
+      <div><label for="sBeg">Gearbeitet von</label><input id="sBeg" type="time"></div>
+      <div><label for="sEnd">Bis</label><input id="sEnd" type="time"></div>
+    </div>
+    <div class="hint" id="sCalc"></div>
+    <label class="sgef"><input type="checkbox" id="sGef"> <span>🚐 Ist gefahren (Auto genommen)</span></label>
+    <div class="swarn" id="sRe" hidden></div>
+    <div class="row"><button type="button" class="btn sec" data-close>Abbrechen</button><button class="btn" type="submit" id="sSave">Speichern</button></div>
   </form>
 </div>
 <div class="modal" id="detModal" role="dialog" aria-modal="true" aria-labelledby="detH">
@@ -1139,13 +1192,13 @@ function renderLeads(){
 function route(){
   resetLV();
   const [v, f] = location.hash.replace(/^#/, "").split("/");
-  const onLeads = v === "leads";
+  const onLeads = v === "leads", onStd = v === "stunden";
   if(onLeads && f) lFilter = f;
-  $("#viewHome").hidden = onLeads; $("#viewLeads").hidden = !onLeads;
-  $("#range").style.display = onLeads ? "none" : "";
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (onLeads ? "leads" : "home") ? "page" : "false"));
+  $("#viewHome").hidden = onLeads || onStd; $("#viewLeads").hidden = !onLeads; $("#viewStunden").hidden = !onStd;
+  $("#range").style.display = onLeads || onStd ? "none" : "";
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (onLeads ? "leads" : onStd ? "stunden" : "home") ? "page" : "false"));
   try{ renderLeads(); }catch(e){ console.error(e); }
-  if(!onLeads) Object.values(charts).forEach(c => c.resize());
+  if(!onLeads && !onStd) Object.values(charts).forEach(c => c.resize());
   window.scrollTo(0, 0);
 }
 
@@ -1394,12 +1447,111 @@ function renderConnect(){
   if(!gToken && !ls.get("nd_gok", false)) parts.push(`<div class="connect" style="margin-top:10px"><p><b>Gmail verbinden.</b> Einmal mit nitroumzug@gmail.com anmelden – das Cockpit liest nur, es verschickt und löscht nichts.</p><button class="btn red" data-act="gmail">Mit Google anmelden</button></div>`);
   box.innerHTML = parts.join("");
 }
+/* ---------- Stunden je Mitarbeiter ---------- */
+const isoL = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const n2 = x => (x||0).toLocaleString("de-DE",{maximumFractionDigits:2});
+const OHNE = "~ohne";
+const maKey = n => String(n||"").trim().toLowerCase() || OHNE;
+const gross = n => n ? n.charAt(0).toUpperCase() + n.slice(1) : "";
+let sSel = new Set(), sVon = "", sBis = "", sPre = "monat", sEd = null;
+function setPre(p){
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(); sPre = p;
+  if(p === "woche"){ const w = (t.getDay() + 6) % 7; sVon = isoL(new Date(y, m, t.getDate() - w)); sBis = isoL(new Date(y, m, t.getDate() - w + 6)); }
+  if(p === "monat"){ sVon = isoL(new Date(y, m, 1)); sBis = isoL(new Date(y, m + 1, 0)); }
+  if(p === "vormonat"){ sVon = isoL(new Date(y, m - 1, 1)); sBis = isoL(new Date(y, m, 0)); }
+  if(p === "alles"){ sVon = ""; sBis = ""; }
+  $("#sVon").value = sVon; $("#sBis").value = sBis;
+}
+// Eine Zeile je Mitarbeiter und Einsatz, nur Einsätze bis heute
+function sRows(){
+  const heute = isoL(new Date()), out = [];
+  live().filter(a => a.datum && a.datum <= heute).forEach(a => (a.gruppen||[]).forEach((g, gi) => (g.mitarbeiter||[]).forEach((m, mi) =>
+    out.push({ a, m, gi, mi, key:maKey(m.echtname), min:Math.max(0, mins(m.beginn, m.ende) - (+m.pause_min||0)), zeit:!!(m.beginn && m.ende) }))));
+  return out;
+}
+const sIn = r => (!sVon || r.a.datum >= sVon) && (!sBis || r.a.datum <= sBis);
+const firma = a => kurz(kundeName(a.kunde)) || "Ohne Kunde";
+const pausch = a => +a.anfahrt || 0;
+// Auto genommen: je Firma und Pauschale zusammengefasst
+function fahrten(l){
+  const m = new Map();
+  l.filter(r => r.m.gefahren).forEach(r => { const f = firma(r.a), p = pausch(r.a), k = f + "|" + p, o = m.get(k) || { f, p, n:0 }; o.n++; m.set(k, o); });
+  return [...m.values()].sort((a,b) => b.n - a.n || a.f.localeCompare(b.f));
+}
+const fahrtTxt = o => `${esc(o.f)} <span class="muted">(${o.n > 1 ? o.n + " × " : ""}${o.p ? eur0(o.p) : "ohne Pauschale"})</span>`;
+const fahrerZahl = a => (a.gruppen||[]).reduce((s,g) => s + (g.mitarbeiter||[]).filter(m => m.gefahren).length, 0);
+function maNamen(rows){
+  const m = new Map(); rows.forEach(r => { if(r.key !== OHNE) m.set(r.key, gross(r.m.echtname.trim())); });
+  const l = [...m.entries()].sort((a,b) => a[1].localeCompare(b[1], "de"));
+  if(rows.some(r => r.key === OHNE)) l.push([OHNE, "Ohne Namen"]);
+  return l;
+}
+function sCard(name, l){
+  const h = l.reduce((s,r) => s + r.min, 0) / 60, f = fahrten(l), fn = f.reduce((s,o) => s + o.n, 0), fs = f.reduce((s,o) => s + o.n * o.p, 0), leer = l.filter(r => !r.zeit).length;
+  const rows = [...l].sort((x,y) => y.a.datum.localeCompare(x.a.datum));
+  return `<div class="card scard"><h3>${esc(name)}</h3>
+    <div class="sline"><span class="k">Stunden gearbeitet</span><span class="w"><span class="big">${n2(h)} h</span> <span class="muted">bei ${l.length} ${l.length === 1 ? "Einsatz" : "Einsätzen"}</span>${leer ? ` <span class="tag warn">${leer} × Zeit fehlt</span>` : ""}</span></div>
+    <div class="sline"><span class="k">Auto genommen bei</span><span class="w">${fn ? f.map(fahrtTxt).join(", ") : '<span class="muted">keinem Einsatz</span>'}</span></div>
+    ${fn ? `<div class="sline"><span class="k">Anfahrtspauschalen</span><span class="w">${eur(fs)} <span class="muted">für ${fn} ${fn === 1 ? "Fahrt" : "Fahrten"}</span></span></div>` : ""}
+    ${l.length ? `<div class="tbl"><table><thead><tr><th>Einsatz</th><th>Von – bis</th><th class="n">Stunden</th><th>Auto</th><th></th></tr></thead><tbody>${rows.map(r => {
+      const d = new Date(r.a.datum + "T12:00"), viele = r.m.gefahren && fahrerZahl(r.a) > (+r.a.fahrzeuge||0);
+      return `<tr class="srow" data-id="${esc(r.a.id)}" data-g="${r.gi}" data-m="${r.mi}"><td>${WT[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.<div>${esc(firma(r.a))}</div></td>
+        <td>${r.zeit ? `${esc(r.m.beginn)} – ${esc(r.m.ende)}` : '<span class="tag warn">Zeit fehlt</span>'}</td><td class="n">${r.zeit ? n2(r.min/60) + " h" : "–"}</td>
+        <td>${r.m.gefahren ? `🚐 ${pausch(r.a) ? eur0(pausch(r.a)) : "ja"}${viele ? `<div class="muted">${fahrerZahl(r.a)} Fahrer, ${+r.a.fahrzeuge||0} Fahrzeug${+r.a.fahrzeuge === 1 ? "" : "e"} im Zettel</div>` : ""}` : '<span class="muted">–</span>'}</td>
+        <td class="n"><button type="button" class="sedit" aria-label="Einsatz bei ${esc(firma(r.a))} am ${d.getDate()}.${d.getMonth()+1}. ändern"><span class="lang">Ändern</span><span class="kz">✎</span></button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty">Keine Einsätze in diesem Zeitraum</div>`}
+  </div>`;
+}
+function renderStunden(){
+  const all = sRows(), namen = maNamen(all), rows = all.filter(sIn);
+  [...sSel].forEach(k => { if(!namen.some(n => n[0] === k)) sSel.delete(k); });
+  document.querySelectorAll("#sPre [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === sPre));
+  $("#sMa").innerHTML = `<button type="button" class="lchip" data-k="" aria-pressed="${!sSel.size}">Alle</button>` +
+    namen.map(([k,n]) => `<button type="button" class="lchip" data-k="${esc(k)}" aria-pressed="${sSel.has(k)}">${esc(n)}</button>`).join("");
+  if(sSel.size){ $("#sOut").innerHTML = namen.filter(([k]) => sSel.has(k)).map(([k,n]) => sCard(n, rows.filter(r => r.key === k))).join(""); return; }
+  const l = namen.map(([k,n]) => { const x = rows.filter(r => r.key === k); return { k, n, e:x.length, h:x.reduce((s,r) => s + r.min, 0) / 60, f:fahrten(x) }; }).filter(x => x.e).sort((a,b) => b.h - a.h);
+  $("#sOut").innerHTML = `<div class="card scard"><h3>Alle Mitarbeiter</h3><div class="sub">Name antippen für die einzelnen Einsätze</div>${l.length ? `<div class="tbl"><table><thead><tr><th>Mitarbeiter</th><th class="n hm">Einsätze</th><th class="n">Stunden</th><th>Auto genommen bei</th></tr></thead><tbody>${l.map(x =>
+    `<tr class="srow" data-k="${esc(x.k)}"><td><button type="button" class="sedit">${esc(x.n)}</button></td><td class="n hm">${x.e}</td><td class="n"><b>${n2(x.h)} h</b></td><td>${x.f.length ? x.f.map(fahrtTxt).join(", ") : '<span class="muted">–</span>'}</td></tr>`).join("")}
+    <tr><td><b>Summe</b></td><td class="hm"></td><td class="n"><b>${n2(l.reduce((s,x) => s + x.h, 0))} h</b></td><td></td></tr></tbody></table></div>` : `<div class="empty">Keine Einsätze in diesem Zeitraum</div>`}</div>`;
+}
+function sCalc(){
+  const b = $("#sBeg").value, e = $("#sEnd").value, p = sEd ? sEd.pause : 0;
+  $("#sCalc").textContent = b && e ? `= ${n2(Math.max(0, mins(b, e) - p)/60)} Stunden${p ? ` (abzüglich ${p} Min. Pause)` : ""}${e < b ? " – Ende liegt am nächsten Tag, stimmt das?" : ""}` : "Ohne Von und Bis werden keine Stunden gezählt.";
+}
+function openStd(id, gi, mi){
+  const a = live().find(x => x.id === id), m = a && a.gruppen[gi] && a.gruppen[gi].mitarbeiter[mi]; if(!m) return;
+  sEd = { id, gi, mi, helfer:m.helfer||"", name:m.echtname||"", pause:+m.pause_min||0 };
+  $("#sH").textContent = gross(m.echtname) || m.helfer || "Ohne Namen";
+  $("#sInfo").textContent = `${firma(a)} · ${fmtD(a.datum)}${pausch(a) ? ` · Anfahrtspauschale ${eur0(pausch(a))}` : ""}`;
+  $("#sNameBox").hidden = !!m.echtname; $("#sName").value = "";
+  $("#sNamen").innerHTML = maNamen(sRows()).filter(n => n[0] !== OHNE).map(n => `<option value="${esc(n[1])}">`).join("");
+  $("#sBeg").value = m.beginn||""; $("#sEnd").value = m.ende||""; $("#sGef").checked = !!m.gefahren;
+  $("#sRe").hidden = !a.re_nr; $("#sRe").textContent = a.re_nr ? `Für diesen Einsatz gibt es schon die Rechnung ${a.re_nr}. Deine Änderung gilt für die Stundenübersicht und den Zettel, der Rechnungsbetrag bleibt gleich.` : "";
+  sCalc(); $("#sModal").classList.add("open");
+}
+const closeStd = () => { $("#sModal").classList.remove("open"); sEd = null; };
+// Schreibt nur die geänderten Felder in den frisch geladenen Zettel, damit nichts aus der Zettel-App überschrieben wird
+async function saveStd(ed, neu){
+  if(!zcfg.token) throw new Error("erst GitHub verbinden (⚙)");
+  for(let i = 0; i < 3; i++){
+    const cur = await ghGet("data/auftraege.json"); if(!cur) throw new Error("Zettel nicht gefunden");
+    const a = (cur.data.auftraege||[]).find(x => x.id === ed.id && !x.geloescht), m = a && ((a.gruppen||[])[ed.gi]||{}).mitarbeiter?.[ed.mi];
+    if(!m || (m.echtname||"") !== ed.name || (m.helfer||"") !== ed.helfer) throw new Error("der Zettel wurde inzwischen geändert, bitte neu öffnen");
+    Object.assign(m, neu); a.geaendert = new Date().toISOString();
+    const r = await fetch(ghUrl("data/auftraege.json"), { method:"PUT", headers:ghHeaders(),
+      body: JSON.stringify({ message:"Cockpit: Stunden geändert", content:b64enc(JSON.stringify(cur.data, null, 2) + "\n"), sha:cur.sha }) });
+    if(r.ok){ cache = { ...cache, auftraege:cur.data.auftraege, at:new Date().toISOString() }; ls.set(LS.cache, cache); return; }
+    if(r.status === 401 || r.status === 403) throw new Error("Schlüssel darf nicht schreiben");
+    if(r.status !== 409 && r.status !== 422) throw new Error("GitHub " + r.status);
+  }
+  throw new Error("gleichzeitige Änderung – bitte nochmal");
+}
 function renderAll(){
   $("#nowTxt").textContent = new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   try{ renderZettel(); }catch(e){ console.error(e); }
   try{ renderMail(); }catch(e){ console.error(e); }
   try{ renderVivid(); }catch(e){ console.error(e); }
   try{ renderLeads(); }catch(e){ console.error(e); }
+  try{ renderStunden(); }catch(e){ console.error(e); }
 }
 
 /* ---------- Hilfen ---------- */
@@ -1480,11 +1632,25 @@ $("#leadForm").addEventListener("submit", async e => {
   try{ await saveLeads(b => { b.leads[id] = l; }, "Lead: " + l.name); toast("Lead gespeichert ✓"); }
   catch(err){ delete leads.leads[id]; renderLeads(); toast("Nicht gespeichert: " + err.message); }
 });
+$("#sPre").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if(!b) return; setPre(b.dataset.p); renderStunden(); });
+[["#sVon", v => sVon = v], ["#sBis", v => sBis = v]].forEach(([id, set]) => $(id).addEventListener("change", e => { set(e.target.value); sPre = ""; renderStunden(); }));
+$("#sMa").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(!b) return; const k = b.dataset.k; if(!k) sSel.clear(); else if(!sSel.delete(k)) sSel.add(k); renderStunden(); });
+$("#sOut").addEventListener("click", e => { const t = e.target.closest("tr.srow"); if(!t) return; if(t.dataset.k){ sSel = new Set([t.dataset.k]); renderStunden(); } else openStd(t.dataset.id, +t.dataset.g, +t.dataset.m); });
+$("#sForm").addEventListener("input", sCalc);
+$("#sModal").addEventListener("click", e => { if(e.target.id === "sModal" || e.target.closest("[data-close]")) closeStd(); });
+$("#sForm").addEventListener("submit", async e => {
+  e.preventDefault(); if(!sEd) return;
+  const ed = sEd, neu = { beginn:$("#sBeg").value, ende:$("#sEnd").value, gefahren:$("#sGef").checked }, nm = $("#sName").value.trim(); if(!ed.name && nm) neu.echtname = nm;
+  $("#sSave").disabled = true;
+  try{ await saveStd(ed, neu); closeStd(); renderAll(); toast("Gespeichert ✓"); }
+  catch(err){ toast("Nicht gespeichert: " + err.message); }
+  finally{ $("#sSave").disabled = false; }
+});
 $("#pVivid").addEventListener("click", () => zcfg.token ? refresh(true) : openSet());
 $("#pZettel").addEventListener("click", () => zcfg.token ? refresh() : openSet());
 $("#refBtn").addEventListener("click", () => refresh(true));
 $("#range").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(!b) return; range = +b.dataset.r; document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderAll(); });
-document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); } });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); closeStd(); } });
 
 let busy = false, lastRun = 0;
 async function refresh(manual){
@@ -1493,6 +1659,7 @@ async function refresh(manual){
   try{ await Promise.all([loadZettel(), loadMail(), loadVivid(), loadLeads(), loadReMails()]); await syncReMails(); await importLeads(); renderAll(); if(manual) toast("Aktualisiert"); } finally { busy = false; }
 }
 { const s = ls.get("nd_gt", null); if(s && s.e > Date.now()){ gToken = s.t; gExp = s.e; } }
+setPre("monat");
 renderConnect(); renderAll(); route(); refresh();
 setInterval(() => { if(document.visibilityState === "visible") refresh(); }, POLL_MS);
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && Date.now() - lastRun >= POLL_MS) refresh(); });
