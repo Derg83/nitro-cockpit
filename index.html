@@ -253,6 +253,25 @@ tr.srow:hover td{background:#faf9fc}
 .modal label.sgef{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#faf9fc;cursor:pointer}
 .swarn{background:#fdf1dc;color:#8a5200;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:14px}
 @media (max-width:700px){.sfil label{flex:1 1 130px}.sfil input[type=date]{width:100%;min-width:0}.sline{display:block}.sline .k{display:block;font-size:12px}.scard th{white-space:normal;letter-spacing:.02em;font-size:10.5px;vertical-align:bottom}.scard .hm{display:none}.scard .lang{display:none}.scard .sedit .kz{display:inline}#sPre{flex-wrap:wrap;overflow:visible;margin:0;padding:0;-webkit-mask:none;mask:none}.scard td,.scard th{padding-left:5px;padding-right:5px}.tabs a{padding:6px 10px}}
+/* Geplante Umzüge */
+.pmon{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:18px 2px 8px}
+.pmon:first-child{margin-top:0}
+.pcard{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:4px 16px;align-items:start}
+.pcard + .pcard{margin-top:10px}
+.pday{grid-row:span 2;text-align:center;border-radius:10px;background:#f6f3fb;color:var(--brand);padding:9px 4px}
+.pday b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.pday span{font-size:12px;font-weight:700}
+.pcard.fix .pday{background:var(--brand);color:#fff}
+.pcard .nm{font-size:16px;font-weight:800;margin-right:6px}
+.pcard .rt{margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+.pcard .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.pcard .nt{margin-top:7px;color:var(--ink2);font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+.pcard .pr{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcard .pr b{font-size:18px}
+.pcard .acts{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.palt{margin-top:12px}
+.palt summary{cursor:pointer;color:var(--ink2);font-weight:600;padding:8px 2px}
+@media (max-width:700px){.tabs .lang{display:none}.pcard{grid-template-columns:58px minmax(0,1fr);gap:4px 12px;padding:14px}.pday b{font-size:21px}.pcard .pr{grid-column:2;text-align:left;margin-top:6px;white-space:normal}.pcard .pr div{display:inline;margin-left:6px}.pcard .pday{grid-row:1}.pcard .acts{grid-column:1/-1}}
 .skel{color:transparent!important;background:linear-gradient(90deg,#eeebf3,#f7f5fa,#eeebf3);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
@@ -262,7 +281,7 @@ tr.srow:hover td{background:#faf9fc}
   <div class="top-in">
     <div class="logo" aria-label="Nitro Umzug"><b>NITRO</b><span>UMZUG</span></div>
     <div class="ttl"><b>Cockpit</b><span id="nowTxt">–</span></div>
-    <nav class="tabs" aria-label="Ansicht"><a href="#" data-v="home" aria-current="page">Übersicht</a><a href="#leads" data-v="leads">Leads <span class="cnt" id="leadBadge" hidden></span></a><a href="#stunden" data-v="stunden">Stunden</a></nav>
+    <nav class="tabs" aria-label="Ansicht"><a href="#" data-v="home" aria-current="page">Übersicht</a><a href="#leads" data-v="leads">Leads <span class="cnt" id="leadBadge" hidden></span></a><a href="#umzuege" data-v="umzuege" aria-label="Geplante Umzüge"><span><span class="lang">Geplante </span>Umzüge</span></a><a href="#stunden" data-v="stunden">Stunden</a></nav>
     <div class="grow"></div>
     <div class="seg" id="range" role="group" aria-label="Zeitraum">
       <button data-r="30" aria-pressed="false">30 Tage</button>
@@ -318,7 +337,7 @@ tr.srow:hover td{background:#faf9fc}
   </div>
 
   <div class="grid g2e" style="margin-top:14px">
-    <div class="card"><h3>Nächste Einsätze</h3><div class="sub">Offene Zettel ab heute</div><div class="tbl" id="tNext"></div></div>
+    <div class="card"><h3>Nächste Einsätze</h3><div class="sub">Offene Zettel ab heute · <a href="#umzuege">Geplante Umzüge ansehen →</a></div><div class="tbl" id="tNext"></div></div>
     <div class="card"><h3>Offene Forderungen</h3><div class="sub">Abgerechnet, aber noch nicht bezahlt – Tage zählen ab Versand der Rechnungsmail</div><div class="tbl" id="tOffen"></div></div>
   </div>
 
@@ -369,6 +388,20 @@ tr.srow:hover td{background:#faf9fc}
     <div class="lcards" id="lCards"></div>
   </div>
 
+  <div id="viewUmzuege" hidden>
+    <div class="sec-h"><h2>Geplante Umzüge</h2><button type="button" class="btn red" id="uAdd">+ Umzug</button></div>
+    <div class="grid kpis">
+      <div class="card kpi hl"><div class="l">Nächster Termin</div><div class="v" id="kUNext">–</div><div class="f" id="fUNext"></div></div>
+      <div class="card kpi"><div class="l">Fest geplant</div><div class="v" id="kUFest">–</div><div class="f" id="fUFest"></div></div>
+      <div class="card kpi"><div class="l">Wert fest geplant</div><div class="v" id="kUWert">–</div><div class="f" id="fUWert"></div></div>
+      <div class="card kpi"><div class="l">In Aussicht</div><div class="v" id="kUAus">–</div><div class="f" id="fUAus"></div></div>
+    </div>
+    <div class="sec-h"><h2>Fest geplant</h2></div>
+    <div id="uFest"></div>
+    <div class="sec-h"><h2>In Aussicht</h2><small>Besichtigung oder KV, aber noch nicht zugesagt</small></div>
+    <div id="uAus"></div>
+  </div>
+
   <div id="viewStunden" hidden>
     <div class="sec-h"><h2>Stunden</h2><small>Aus den Zetteln</small></div>
     <div class="card">
@@ -417,6 +450,29 @@ tr.srow:hover td{background:#faf9fc}
     </div>
     <label for="lfNotiz">Notiz</label><textarea id="lfNotiz" rows="2"></textarea>
     <div class="row"><button type="button" class="btn sec" id="leadCancel">Abbrechen</button><button class="btn" type="submit">Speichern</button></div>
+  </form>
+</div>
+<div class="modal" id="uModal" role="dialog" aria-modal="true" aria-labelledby="uH">
+  <form id="uForm" autocomplete="off">
+    <h3 id="uH">Umzug</h3>
+    <div class="hint" id="uInfo"></div>
+    <div id="uNeu">
+      <label for="uName">Name</label><input id="uName">
+      <div class="two">
+        <div><label for="uTel">Telefon</label><input id="uTel" type="tel"></div>
+        <div><label for="uQuelle">Quelle</label><select id="uQuelle"></select></div>
+      </div>
+    </div>
+    <label for="uVon">Von</label><input id="uVon" placeholder="Straße Nr., PLZ Ort">
+    <label for="uNach">Nach</label><input id="uNach" placeholder="Straße Nr., PLZ Ort">
+    <div class="two">
+      <div><label for="uDatum">Umzugstag</label><input id="uDatum" type="date" required></div>
+      <div><label for="uZeit">Beginn</label><input id="uZeit" type="time"></div>
+      <div><label for="uMann">Anzahl Leute</label><input id="uMann" type="number" min="1" max="30" inputmode="numeric"></div>
+      <div><label for="uPreis">Festpreis</label><div class="eur"><input id="uPreis" inputmode="decimal"><span>€</span></div></div>
+    </div>
+    <label for="uNotiz">Notiz</label><textarea id="uNotiz" rows="3"></textarea>
+    <div class="row"><button type="button" class="btn sec" data-close>Abbrechen</button><button class="btn" type="submit" id="uSave">Speichern</button></div>
   </form>
 </div>
 <div class="modal" id="sModal" role="dialog" aria-modal="true" aria-labelledby="sH">
@@ -509,6 +565,7 @@ let mail = ls.get(LS.mail, { msgs:{}, unread:null, at:null });
 let vivid = ls.get("nd_vivid", { konten:[], umsaetze:[], abgerufen:null });
 let leads = ls.get("nd_leads", { leads:{} });
 let reMails = ls.get("nd_remails", { mails:{} });   // verschickte Rechnungsmails (data/rechnungsmails.json)
+let kvDb = ls.get("nd_kv", { liste:[] });   // alle Kostenvoranschläge (data/kv.json)
 let lFilter = "offen";
 let lOrd = { page:null, home:null }, lSticky = new Set(), lFlash = null;
 const resetLV = () => { lOrd = { page:null, home:null }; lSticky.clear(); };
@@ -551,6 +608,8 @@ async function ghGet(path){
 async function loadLeads(){
   if(!zcfg.token) return;
   try{ const r = await ghGet("data/leads.json"); leads = r ? r.data : { leads:{} }; leads.leads = leads.leads || {}; ls.set("nd_leads", leads); }
+  catch(e){ console.error(e); }
+  try{ const k = await ghFile("data/kv.json"); if(k){ kvDb = { liste:k.liste||[] }; ls.set("nd_kv", kvDb); } }
   catch(e){ console.error(e); }
 }
 async function saveLeads(mut, msg){
@@ -1213,17 +1272,110 @@ function renderLeads(){
   if(q) list = list.filter(l => JSON.stringify([l.name, l.tel, l.mail, l.von, l.nach, l.notiz, l.quelle]).toLowerCase().includes(q));
   $("#lCards").innerHTML = list.length ? stable(list, "page").map(leadCard).join("") : `<div class="card empty">Keine Leads in dieser Auswahl</div>`;
   if(lFlash && Date.now() - lFlash.t < 1500) document.querySelectorAll(`[data-lid="${lFlash.id}"]`).forEach(el => el.classList.add("flash"));
+  try{ renderPlan(); }catch(e){ console.error(e); }
 }
+/* ---------- Geplante Umzüge ----------
+   Fest = Lead auf "Abgeschlossen" oder offener Zettel, jeweils ab heute. In Aussicht = Besichtigung/KV ohne Zusage. */
+const ZETTEL_APP = "https://derg83.github.io/nitro-zettel/";
+const tagVon = s => new Date(s + "T12:00");
+const inTagen = s => { const n = Math.round((tagVon(s) - tagVon(isoL(new Date()))) / 864e5); return n === 0 ? "Heute" : n === 1 ? "Morgen" : `in ${n} Tagen`; };
+function kvVon(l){
+  const m = new Map();
+  (kvDb.liste||[]).filter(x => x.lead && x.lead === l.id).forEach(x => m.set(x.nr, x));
+  (l.kvs||[]).forEach(x => m.set(x.nr, { ...m.get(x.nr), ...x }));
+  return [...m.values()].map(x => ({ ...x, pfad:x.pfad || x.pdf || "" })).sort((a, b) => String(a.nr).localeCompare(String(b.nr)));
+}
+const adrVon = o => [o && o.str, o && o.ort].filter(x => x && !/^keine /i.test(x)).join(", ");
+const etageVon = o => { const e = String((o && o.etage) || ""); return [e ? (/^\d\+?$/.test(e) ? e + ". OG" : e) : "", /^ja/i.test((o && o.aufzug) || "") ? "Aufzug" : /^nein/i.test((o && o.aufzug) || "") ? "ohne Aufzug" : ""].filter(Boolean).join(", "); };
+function planVonLead(l, z){
+  const kv = kvVon(l), last = kv[kv.length - 1], fp = +l.festpreis || 0;
+  return { id:l.id, l, z, kv, name:l.name || "Ohne Namen", datum:(z && z.datum) || l.datum || "", zeit:(z && z.beginn) || l.beginn || "", mann:(z && mann(z)) || +l.mann || 0,
+    preis:fp || (last ? +last.betrag || 0 : 0), pInfo:fp ? "Festpreis" : last ? (kv.length > 1 ? `${last.nr}, neuester von ${kv.length}` : last.nr) : "", tel:l.tel, notiz:l.notiz };
+}
+function planDaten(){
+  const heute = isoL(new Date()), offen = live().filter(a => a.datum && a.datum >= heute && a.status !== "abgerechnet"), benutzt = new Set();
+  const zu = l => live().find(a => a.lead_id === l.id) || live().find(a => !a.lead_id && a.datum === l.datum && kKey(a.kunde) && kKey(a.kunde) === kKey(l.name));
+  const fest = [], aus = [], alt = [];
+  lList().forEach(l => {
+    if(l.status === "gebucht"){ const z = zu(l), p = planVonLead(l, z); if(z) benutzt.add(z.id); if((!p.datum || p.datum >= heute) && !(z && z.status === "abgerechnet")) fest.push(p); return; }
+    if(!LOPEN.has(l.status) || l.status === "neu") return;
+    const p = planVonLead(l, null);
+    if(["besichtigung","angebot","nachgefasst"].includes(l.status) || p.kv.length) (p.datum && p.datum < heute ? alt : aus).push(p);
+  });
+  offen.filter(a => !benutzt.has(a.id)).forEach(a => {
+    const k = (cache.kunden||[]).some(x => kKey(x.name) === kKey(a.kunde)), b = (a.betrag !== "" && a.betrag != null) ? +a.betrag : 0;
+    fest.push({ id:a.id, z:a, helfer:k, kv:[], name:kurz(kundeName(a.kunde)) || "Ohne Kunde", datum:a.datum, zeit:a.beginn || "", mann:mann(a), preis:b, pInfo:b ? "laut Zettel" : "", tel:a.telefon, notiz:a.notiz });
+  });
+  const s = (a, b) => (a.datum || "9").localeCompare(b.datum || "9") || (a.zeit || "99").localeCompare(b.zeit || "99");
+  return { fest:fest.sort(s), aus:aus.sort(s), alt:alt.sort(s) };
+}
+function planCard(p, fix){
+  const d = p.datum ? tagVon(p.datum) : null, l = p.l, z = p.z, tn = telNr(p.tel), wa = tn.replace(/^\+/, "").replace(/^0/, "49");
+  const von = l ? adrVon(l.von) : "", nach = l ? adrVon(l.nach) : "", ev = l ? etageVon(l.von) : "", en = l ? etageVon(l.nach) : "";
+  const team = z ? (z.gruppen||[]).flatMap(g => (g.mitarbeiter||[]).map(m => m.echtname).filter(Boolean)) : [];
+  const strFehlt = o => !(o && o.ort) || /^keine /i.test(o.str || "") || !/\d/.test((o.str || "") + String(o.ort).replace(/\d{5}/, ""));
+  const tags = [];
+  if(p.datum && fix){ const t = inTagen(p.datum); tags.push(`<span class="tag ${t === "Heute" || t === "Morgen" ? "bad" : ""}">${t}</span>`); }
+  if(p.helfer) tags.push('<span class="tag">Helfer-Einsatz</span>');
+  if(!fix && l) tags.push(`<span class="tag">${esc(lst(l.status).l)}</span>`);
+  if(p.mann) tags.push(`<span class="tag">${p.mann} ${p.mann === 1 ? "Mann" : "Leute"}</span>`);
+  if(fix && !p.zeit) tags.push('<span class="tag warn">Uhrzeit fehlt</span>');
+  if(fix && l && (strFehlt(l.von) || strFehlt(l.nach))) tags.push('<span class="tag warn">Adresse unvollständig</span>');
+  if(fix && z && !team.length) tags.push('<span class="tag warn">Team fehlt</span>');
+  if(l && l.abrechnung && l.abrechnung !== "Privat") tags.push(`<span class="tag warn">Zahlt: ${esc(l.abrechnung)}</span>`);
+  if(l) (l.extras||[]).forEach(x => tags.push(`<span class="tag">${esc(x)}</span>`));
+  const pdf = p.kv.filter(x => x.pfad).slice(-1)[0];
+  const route = von && nach ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(von)}&destination=${encodeURIComponent(nach)}` : "";
+  return `<div class="card pcard${fix ? " fix" : ""}" data-pid="${esc(p.id)}">
+    <div class="pday">${d ? `<span>${WT[d.getDay()]}</span><b>${d.getDate()}.</b><span>${MON[d.getMonth()]}</span>` : "<span>Datum<br>offen</span>"}</div>
+    <div><span class="nm">${esc(p.name)}</span>${p.zeit ? `<b>${esc(p.zeit)} Uhr</b>` : ""}
+      ${l ? `<div class="rt">${esc(von || "Start offen")}${ev ? ` <span class="muted">(${esc(ev)})</span>` : ""} → ${esc(nach || "Ziel offen")}${en ? ` <span class="muted">(${esc(en)})</span>` : ""}${l.km != null ? ` <span class="muted">· ${n1(l.km)} km</span>` : ""}</div>` : z ? `<div class="rt">${esc(z.adresse || z.ort || "")}</div>` : ""}
+      ${team.length ? `<div class="rt"><b>Team:</b> ${esc(team.map(gross).join(", "))}</div>` : ""}
+      ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
+      ${p.notiz ? `<div class="nt">${esc(p.notiz)}</div>` : ""}</div>
+    <div class="pr">${p.preis ? `<b>${eur0(p.preis)}</b><div class="muted">${esc(p.pInfo)}</div>` : p.helfer ? '<span class="muted">nach Stunden</span>' : '<span class="muted">Preis offen</span>'}</div>
+    <div class="acts">${!fix ? `<button type="button" class="btn sm uedit" data-id="${esc(p.id)}" data-fix="1">Fest einplanen</button>` : l && !z ? `<button type="button" class="btn sm uedit" data-id="${esc(p.id)}">Bearbeiten</button>` : `<a class="btn sm" href="${ZETTEL_APP}" target="_blank" rel="noopener">Zettel-App öffnen</a>`}${tn ? `<a class="btn sm sec tel" href="tel:${esc(tn)}">${esc(p.tel)}</a>${p.helfer ? "" : `<a class="btn sm sec" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`}` : ""}${route ? `<a class="btn sm sec" href="${esc(route)}" target="_blank" rel="noopener">Route</a>` : ""}${pdf ? `<button type="button" class="btn sm sec kvpdf" data-path="${esc(pdf.pfad)}">KV öffnen</button>` : ""}${fix && l ? stSelect(l) : ""}</div>
+  </div>`;
+}
+function renderPlan(){
+  const { fest, aus, alt } = planDaten(), next = fest.find(p => p.datum), wert = fest.reduce((s, p) => s + p.preis, 0), ohne = fest.filter(p => !p.preis).length;
+  setKpi("UNext", next ? inTagen(next.datum) : "–", next ? `${esc(next.name)}, ${WT[tagVon(next.datum).getDay()]} ${esc(fmtD(next.datum))}` : "nichts eingetragen");
+  const nh = fest.filter(p => p.helfer).length, nu = fest.length - nh;
+  setKpi("UFest", String(fest.length), [nu ? `${nu} ${nu === 1 ? "Umzug" : "Umzüge"}` : "", nh ? `${nh} Helfer-${nh === 1 ? "Einsatz" : "Einsätze"}` : ""].filter(Boolean).join(" · "));
+  setKpi("UWert", eur0(wert), ohne ? `${ohne} ohne festen Preis` : "");
+  setKpi("UAus", String(aus.length), aus.length ? `zusammen ${eur0(aus.reduce((s, p) => s + p.preis, 0))} laut KV` : "");
+  const liste = (l, fix) => { let m = null; return l.map(p => { const k = p.datum ? p.datum.slice(0, 7) : "offen", kopf = k === m ? "" : `<div class="pmon">${p.datum ? tagVon(p.datum).toLocaleDateString("de-DE", { month:"long", year:"numeric" }) : "Ohne Datum"}</div>`; m = k; return kopf + planCard(p, fix); }).join(""); };
+  $("#uFest").innerHTML = fest.length ? liste(fest, true) : `<div class="card empty">Noch kein Umzug fest geplant</div>`;
+  const zu = document.querySelector(".palt[open]");
+  $("#uAus").innerHTML = (aus.length ? liste(aus, false) : `<div class="card empty">Gerade nichts in Aussicht</div>`) +
+    (alt.length ? `<details class="palt"${zu ? " open" : ""}><summary>${alt.length} mit abgelaufenem Wunschtermin</summary>${liste(alt, false)}</details>` : "");
+}
+// "Straße Nr., PLZ Ort" wieder in Straße und Ort trennen
+const adrTeile = s => { const i = s.lastIndexOf(","); return i < 0 ? { str:"", ort:s.trim() } : { str:s.slice(0, i).trim(), ort:s.slice(i + 1).trim() }; };
+let uEd = null;   // { id, fix } beim Bearbeiten, { neu:true } beim Anlegen
+function openU(id, fix){
+  const l = id ? leads.leads[id] : null; if(id && !l) return;
+  if(!zcfg.token){ toast("Erst GitHub verbinden (⚙)"); return; }
+  uEd = l ? { id, fix } : { neu:true }; $("#uForm").reset();
+  $("#uH").textContent = !l ? "Umzug eintragen" : fix ? "Umzug fest einplanen" : "Umzug bearbeiten";
+  $("#uInfo").textContent = !l ? "Kommt als abgeschlossener Lead ins Cockpit." : [l.name, route2(l), fix ? "Der Lead wird auf Abgeschlossen gestellt" : ""].filter(Boolean).join(" · ");
+  $("#uNeu").hidden = !!l; $("#uName").required = !l;
+  if(!$("#uQuelle").options.length) $("#uQuelle").innerHTML = QUELLEN.map(q => `<option${q === "Telefon" ? " selected" : ""}>${q}</option>`).join("");
+  if(l){ const p = planVonLead(l, null); $("#uDatum").value = l.datum || ""; $("#uZeit").value = l.beginn || ""; $("#uMann").value = l.mann || ""; $("#uPreis").value = p.preis ? String(p.preis).replace(".", ",") : ""; $("#uNotiz").value = l.notiz || ""; uEd.preis = p.preis; $("#uVon").value = uEd.von = adrVon(l.von); $("#uNach").value = uEd.nach = adrVon(l.nach); }
+  $("#uModal").classList.add("open");
+}
+const closeU = () => { $("#uModal").classList.remove("open"); uEd = null; };
+
 function route(){
   resetLV();
   const [v, f] = location.hash.replace(/^#/, "").split("/");
-  const onLeads = v === "leads", onStd = v === "stunden";
+  const onLeads = v === "leads", onStd = v === "stunden", onPlan = v === "umzuege", home = !onLeads && !onStd && !onPlan;
   if(onLeads && f) lFilter = f;
-  $("#viewHome").hidden = onLeads || onStd; $("#viewLeads").hidden = !onLeads; $("#viewStunden").hidden = !onStd;
-  $("#range").style.display = onLeads || onStd ? "none" : "";
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (onLeads ? "leads" : onStd ? "stunden" : "home") ? "page" : "false"));
+  $("#viewHome").hidden = !home; $("#viewLeads").hidden = !onLeads; $("#viewStunden").hidden = !onStd; $("#viewUmzuege").hidden = !onPlan;
+  $("#range").style.display = home ? "" : "none";
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === (onLeads ? "leads" : onStd ? "stunden" : onPlan ? "umzuege" : "home") ? "page" : "false"));
   try{ renderLeads(); }catch(e){ console.error(e); }
-  if(!onLeads && !onStd) Object.values(charts).forEach(c => c.resize());
+  if(home) Object.values(charts).forEach(c => c.resize());
   window.scrollTo(0, 0);
 }
 
@@ -1624,6 +1776,7 @@ document.addEventListener("change", e => {
   if(t){ const v = t.value.trim(), id = t.dataset.id; if(((leads.leads[id]||{}).notiz||"") !== v) changeLead(id, l => { l.notiz = v; }, "Lead: Notiz"); }
 });
 document.addEventListener("click", async e => {
+  const ub = e.target.closest(".uedit"); if(ub){ openU(ub.dataset.id, !!ub.dataset.fix); return; }
   const kb = e.target.closest(".kvbtn"); if(kb){ openKV(kb.dataset.id); return; }
   const kq = e.target.closest(".kvpdf"); if(kq){ openKvPdf(kq.dataset.path); return; }
   const cp = e.target.closest(".kopie");
@@ -1661,6 +1814,35 @@ $("#leadForm").addEventListener("submit", async e => {
   try{ await saveLeads(b => { b.leads[id] = l; }, "Lead: " + l.name); toast("Lead gespeichert ✓"); }
   catch(err){ delete leads.leads[id]; renderLeads(); toast("Nicht gespeichert: " + err.message); }
 });
+$("#uAdd").addEventListener("click", () => openU());
+$("#uModal").addEventListener("click", e => { if(e.target.id === "uModal" || e.target.closest("[data-close]")) closeU(); });
+$("#uForm").addEventListener("submit", async e => {
+  e.preventDefault(); if(!uEd) return;
+  const ed = uEd, now = new Date().toISOString(), txt = $("#uPreis").value.trim(), preis = txt ? numIn(txt) : 0;
+  if(txt && !(preis > 0)){ toast("Festpreis bitte als Zahl eintragen"); $("#uPreis").focus(); return; }
+  const orte = l => [["von", "#uVon"], ["nach", "#uNach"]].forEach(([k, f]) => { const v = $(f).value.trim(); if(v !== (ed[k] || "")){ l[k] = { ...l[k], ...adrTeile(v) }; l.km = null; } });
+  const setz = l => { orte(l);
+    l.datum = $("#uDatum").value; l.beginn = $("#uZeit").value; l.mann = +$("#uMann").value || 0; l.notiz = $("#uNotiz").value.trim();
+    if(preis !== (ed.preis || 0)){ if(preis) l.festpreis = preis; else delete l.festpreis; }
+    if(l.status !== "gebucht"){ l.status = "gebucht"; (l.verlauf = l.verlauf || []).push({ s:"gebucht", at:now }); }
+  };
+  const id = ed.neu ? "m-" + Date.now() : ed.id;
+  const basis = ed.neu ? { id, quelle:$("#uQuelle").value, eingang:now, name:$("#uName").value.trim(), tel:$("#uTel").value.trim(), mail:"", von:{}, nach:{}, km:null, extras:[], info:"", status:"neu", verlauf:[{ s:"neu", at:now }] } : null;
+  if(basis) setz(basis);
+  const fertig = basis ? null : (() => { const x = JSON.parse(JSON.stringify(leads.leads[id])); setz(x); return x; })();
+  $("#uSave").disabled = true;
+  try{
+    await saveLeads(b => {
+      if(basis){ b.leads[id] = basis; return; }
+      const l = b.leads[id]; if(!l) throw new Error("Lead nicht gefunden");
+      ["datum","beginn","mann","notiz","von","nach","km"].forEach(k => l[k] = fertig[k]);
+      if("festpreis" in fertig) l.festpreis = fertig.festpreis; else delete l.festpreis;
+      if(l.status !== "gebucht"){ l.status = "gebucht"; (l.verlauf = l.verlauf || []).push({ s:"gebucht", at:now }); }
+    }, basis ? "Umzug eingetragen: " + basis.name : ed.fix ? "Umzug fest eingeplant" : "Umzug geändert");
+    closeU(); renderLeads(); toast("Gespeichert ✓");
+  }catch(err){ toast("Nicht gespeichert: " + err.message); }
+  finally{ $("#uSave").disabled = false; }
+});
 $("#sPre").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if(!b) return; setPre(b.dataset.p); renderStunden(); });
 [["#sVon", v => sVon = v], ["#sBis", v => sBis = v]].forEach(([id, set]) => $(id).addEventListener("change", e => { set(e.target.value); sPre = ""; renderStunden(); }));
 $("#sMa").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(!b) return; const k = b.dataset.k; if(!k) sSel.clear(); else if(!sSel.delete(k)) sSel.add(k); renderStunden(); });
@@ -1687,7 +1869,7 @@ $("#pVivid").addEventListener("click", () => zcfg.token ? refresh(true) : openSe
 $("#pZettel").addEventListener("click", () => zcfg.token ? refresh() : openSet());
 $("#refBtn").addEventListener("click", () => refresh(true));
 $("#range").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(!b) return; range = +b.dataset.r; document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderAll(); });
-document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); closeStd(); } });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); closeStd(); closeU(); } });
 
 let busy = false, lastRun = 0;
 async function refresh(manual){
