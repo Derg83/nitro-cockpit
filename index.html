@@ -169,6 +169,12 @@ select.lgrund{font:inherit;font-size:12.5px;border:1px solid #d7c4bd;border-radi
 #lQuellen th{letter-spacing:.03em}
 @media (max-width:700px){.lstrip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 24px),transparent)}.lstrip::-webkit-scrollbar{display:none}.lstrip .lchip{flex:none}#lQuellen th,#lQuellen td{padding-left:5px;padding-right:5px}#lQuellen th{font-size:10.5px}.kpi .f{font-size:11.5px}#leadsTxt{display:none}}
 .lfilter input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:#fff}
+.lsort{order:3;flex:1 1 100%;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.lsort label{font-size:12px;font-weight:700;color:var(--ink2)}
+.lsort select{display:block;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.lsort select.an{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:#f6f3fb}
+.lstand{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:0 2px 12px;font-size:12.5px;color:var(--ink2)}
+@media (max-width:700px){.lsort{display:grid;grid-template-columns:1fr 1fr}.lsort select{width:100%}.lsort label:last-of-type{grid-column:1/-1}}
 .lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 @media (max-width:700px){.lcards{grid-template-columns:1fr}.modal .two{grid-template-columns:1fr}}
 .lcard .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -384,7 +390,13 @@ tr.srow:hover td{background:#faf9fc}
       <div class="lstrip" id="lFilter" role="group" aria-label="Status filtern"></div>
       <input id="lSearch" type="search" placeholder="Suchen: Name, Ort, Telefon …" aria-label="Leads durchsuchen">
       <button class="btn" id="lAdd" type="button">+ Lead</button>
+      <div class="lsort" id="lSort">
+        <label>Quelle<select id="lsQuelle"></select></label>
+        <label>Eingang<select id="lsZeit"><option value="">Gesamter Zeitraum</option><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="monat">Dieser Monat</option><option value="vormonat">Letzter Monat</option></select></label>
+        <label>Sortieren<select id="lsOrd"><option value="">Nach Status</option><option value="neu">Eingang: neueste zuerst</option><option value="alt">Eingang: älteste zuerst</option><option value="umzug">Umzugsdatum: nächster zuerst</option><option value="name">Name: A bis Z</option></select></label>
+      </div>
     </div>
+    <div class="lstand" id="lStand"></div>
     <div class="lcards" id="lCards"></div>
   </div>
 
@@ -446,7 +458,7 @@ tr.srow:hover td{background:#faf9fc}
       <div><label for="lfVon">Von (Ort)</label><input id="lfVon" placeholder="z. B. Wuppertal-Elberfeld"></div>
       <div><label for="lfNach">Nach (Ort)</label><input id="lfNach"></div>
       <div><label for="lfDatum">Umzugsdatum</label><input id="lfDatum" type="date"></div>
-      <div><label for="lfQuelle">Quelle</label><select id="lfQuelle"><option>Telefon</option><option>WhatsApp</option><option>Google Ads</option><option>Google Profil</option><option>Website</option><option>Empfehlung</option><option>ImmoScout24</option><option>Sonstige</option></select></div>
+      <div><label for="lfQuelle">Quelle</label><select id="lfQuelle"><option>Telefon</option><option>WhatsApp</option><option>E-Mail</option><option>Google Ads</option><option>Google Profil</option><option>Website</option><option>Empfehlung</option><option>ImmoScout24</option><option>Sonstige</option></select></div>
     </div>
     <label for="lfNotiz">Notiz</label><textarea id="lfNotiz" rows="2"></textarea>
     <div class="row"><button type="button" class="btn sec" id="leadCancel">Abbrechen</button><button class="btn" type="submit">Speichern</button></div>
@@ -626,11 +638,17 @@ async function saveLeads(mut, msg){
   }
   throw new Error("gleichzeitige Änderung – bitte nochmal");
 }
-async function changeLead(id, fn, msg){
+// Änderungen laufen nacheinander. Was schon eingegeben, aber noch nicht gespeichert ist, bleibt dabei stehen.
+let lKette = Promise.resolve(); const lWartet = new Set();
+const lNachtragen = () => lWartet.forEach(o => { const l = leads.leads[o.id]; if(l) o.fn(l); });
+function changeLead(id, fn, msg){
   lSticky.add(id); lFlash = { id, t:Date.now() };
-  const l = leads.leads[id]; if(l){ fn(l); renderLeads(); }
-  try{ await saveLeads(b => { if(b.leads[id]) fn(b.leads[id]); }, msg); renderLeads(); toast("Gespeichert ✓"); }
-  catch(e){ toast("Nicht gespeichert: " + e.message); await loadLeads(); renderLeads(); }
+  const l = leads.leads[id], op = { id, fn }; if(l){ fn(l); renderLeads(); }
+  lWartet.add(op);
+  return lKette = lKette.then(async () => {
+    try{ await saveLeads(b => { if(b.leads[id]) fn(b.leads[id]); }, msg); lWartet.delete(op); lNachtragen(); renderLeads(); toast("Gespeichert ✓"); }
+    catch(e){ lWartet.delete(op); toast("Nicht gespeichert: " + e.message); await loadLeads(); lNachtragen(); document.querySelectorAll("#lCards > *").forEach(x => x._h = ""); renderLeads(); }
+  });
 }
 // ImmoScout24-Mails aus Gmail lesen und als neue Leads anlegen
 const b64url = s => b64dec(s.replace(/-/g,"+").replace(/_/g,"/"));
@@ -1173,7 +1191,7 @@ function werBox(l){
   return `<div class="wer">${LEUTE.map(p => { const x = k[p.k] || {};
     return `<div class="wr"><span class="who">${p.l}</span><button type="button" class="kbtn" data-id="${esc(l.id)}" data-p="${p.k}" data-v="soll" aria-pressed="${x.s === "soll"}">Soll sich melden</button><button type="button" class="kbtn" data-id="${esc(l.id)}" data-p="${p.k}" data-v="done" aria-pressed="${x.s === "done"}">Hat sich gemeldet</button><label class="preis">Preis <input class="kpreis" data-id="${esc(l.id)}" data-p="${p.k}" inputmode="decimal" placeholder="€" value="${esc(x.preis || "")}" aria-label="Preis von ${p.l}"> €</label></div>`; }).join("")}</div>`;
 }
-const QUELLEN = ["Google Ads","Website","Google Profil","Telefon","WhatsApp","Empfehlung","ImmoScout24","Sonstige"];
+const QUELLEN = ["Google Ads","Website","Google Profil","Telefon","WhatsApp","E-Mail","Empfehlung","ImmoScout24","Sonstige"];
 function qSelect(l){ const q = l.quelle || "Sonstige", opts = QUELLEN.includes(q) ? QUELLEN : [q, ...QUELLEN];
   return `<select class="lq" data-id="${esc(l.id)}" aria-label="Quelle von ${esc(l.name)}">${opts.map(o => `<option${o === q ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`; }
 // Auftragswert eines Leads = letzter Kostenvoranschlag
@@ -1239,6 +1257,53 @@ function leadCard(l){
     ${last ? `<div class="muted small">Status zuletzt geändert: ${esc(lst(last.s).l)} · ${esc(rel(new Date(last.at).getTime()))}</div>` : ""}
   </div>`;
 }
+/* Filter und Sortierung der Leads-Seite */
+let lsF = { quelle:"", zeit:"", ord:"" };
+const lsTag = s => s ? isoL(new Date(s)) : "";
+function lsPasst(l){
+  if(lsF.quelle && (l.quelle || "Sonstige") !== lsF.quelle) return false;
+  if(!lsF.zeit) return true;
+  const e = lsTag(l.eingang), t = new Date(), y = t.getFullYear(), m = t.getMonth(); if(!e) return false;
+  if(lsF.zeit === "monat") return e >= isoL(new Date(y, m, 1));
+  if(lsF.zeit === "vormonat") return e >= isoL(new Date(y, m - 1, 1)) && e < isoL(new Date(y, m, 1));
+  return e > isoL(new Date(y, m, t.getDate() - +lsF.zeit));
+}
+const LSORT = {
+  neu: (a, b) => (b.eingang||"").localeCompare(a.eingang||""),
+  alt: (a, b) => (a.eingang||"9").localeCompare(b.eingang||"9"),
+  name: (a, b) => (a.name||"").localeCompare(b.name||"", "de"),
+  // kommende Umzüge zuerst, danach vergangene (jüngster zuerst), ohne Datum am Ende
+  umzug: (a, b) => { const h = isoL(new Date()), r = l => !l.datum ? 2 : l.datum < h ? 1 : 0; return r(a) - r(b) || (r(a) === 1 ? b.datum.localeCompare(a.datum) : (a.datum||"").localeCompare(b.datum||"")); } };
+function lsQuellen(all){
+  const n = {}; all.forEach(l => { const q = l.quelle || "Sonstige"; n[q] = (n[q] || 0) + 1; }); if(lsF.quelle && !n[lsF.quelle]) n[lsF.quelle] = 0;
+  const html = `<option value="">Alle Quellen</option>` + Object.keys(n).sort((a, b) => n[b] - n[a]).map(q => `<option value="${esc(q)}">${esc(q === "Website" ? "Website (per E-Mail)" : q)} (${n[q]})</option>`).join(""), s = $("#lsQuelle");
+  if(s._h !== html){ s.innerHTML = html; s._h = html; }
+  [["#lsQuelle","quelle"],["#lsZeit","zeit"],["#lsOrd","ord"]].forEach(([id, k]) => { $(id).value = lsF[k]; $(id).classList.toggle("an", !!lsF[k]); });
+}
+// Nur geänderte Karten neu zeichnen und nie eine, in der gerade getippt oder geklickt wird
+let lPtr = 0, lMalT = null;
+["pointerdown","pointerup"].forEach(t => document.addEventListener(t, () => { lPtr = Date.now(); }, true));
+document.addEventListener("click", () => { lPtr = 0; }, true);
+const lTippt = () => { const a = document.activeElement; return a && a.matches("#lCards input, #lCards textarea") ? a.closest("[data-lid]") : null; };
+function malSpaeter(){
+  clearTimeout(lMalT);
+  lMalT = setTimeout(function warte(){ if(lTippt() || Date.now() - lPtr < 400) lMalT = setTimeout(warte, 250); else renderLeads(); }, 250);
+}
+function malKarten(list){
+  const box = $("#lCards"), tippt = lTippt(), klickt = Date.now() - lPtr < 400, neu = list.map(l => ({ id:l.id, h:leadCard(l) }));
+  const alt = [...box.children].filter(x => x.dataset.lid);
+  if(neu.length && alt.length === neu.length && neu.every((n, i) => alt[i].dataset.lid === n.id)){
+    neu.forEach((n, i) => {
+      if(alt[i]._h === n.h) return;
+      if(klickt || alt[i] === tippt){ malSpaeter(); return; }
+      const t = document.createElement("div"); t.innerHTML = n.h; const el = t.firstElementChild; el._h = n.h; alt[i].replaceWith(el);
+    });
+    return;
+  }
+  if(tippt || klickt){ malSpaeter(); return; }
+  box.innerHTML = neu.length ? neu.map(n => n.h).join("") : `<div class="card empty">Keine Leads in dieser Auswahl</div>`;
+  if(neu.length) [...box.children].forEach((x, i) => { x._h = neu[i].h; });
+}
 function renderLeads(){
   const all = lList(), cnt = k => all.filter(l => l.status === k).length, open = all.filter(l => LOPEN.has(l.status));
   const nNeu = cnt("neu"); $("#leadBadge").textContent = nNeu; $("#leadBadge").hidden = !nNeu;
@@ -1267,10 +1332,14 @@ function renderLeads(){
   $("#lFilter").innerHTML = fl.filter(f => f.n || f.k === lFilter || f.k === "offen" || f.k === "alle").map(chip).join("");
   const q = ($("#lSearch").value || "").trim().toLowerCase();
   let list = lFilter === "alle" ? all : lFilter === "offen" ? neu : lFilter === "nachfassen" ? due : lFilter.startsWith("soll-") ? soll(lFilter.slice(5)) : all.filter(l => l.status === lFilter);
-  // In "Offen / Neu" verschwindet ein Lead sofort, sobald er einen Status bekommt
-  if(lFilter !== "offen") list = list.concat(all.filter(l => lSticky.has(l.id) && !list.includes(l)));
+  list = list.filter(lsPasst);
+  // Gerade bearbeitete Leads bleiben stehen, bis neu geladen oder die Ansicht gewechselt wird
+  const bleibt = all.filter(l => lSticky.has(l.id) && !list.includes(l)); list = list.concat(bleibt);
   if(q) list = list.filter(l => JSON.stringify([l.name, l.tel, l.mail, l.von, l.nach, l.notiz, l.quelle]).toLowerCase().includes(q));
-  $("#lCards").innerHTML = list.length ? stable(list, "page").map(leadCard).join("") : `<div class="card empty">Keine Leads in dieser Auswahl</div>`;
+  lsQuellen(all);
+  const an = lsF.quelle || lsF.zeit || lsF.ord;
+  $("#lStand").innerHTML = `<span><b>${list.length}</b> ${list.length === 1 ? "Lead" : "Leads"}</span>${an ? '<button type="button" class="sedit" data-ls="weg">Filter zurücksetzen</button>' : ""}${bleibt.length ? `<span>${bleibt.length === 1 ? "1 bearbeiteter Lead bleibt" : bleibt.length + " bearbeitete Leads bleiben"} hier stehen, bis du neu lädst</span><button type="button" class="sedit" data-ls="auf">Jetzt einsortieren</button>` : ""}`;
+  malKarten(stable(list, "page", LSORT[lsF.ord] || lSort));
   if(lFlash && Date.now() - lFlash.t < 1500) document.querySelectorAll(`[data-lid="${lFlash.id}"]`).forEach(el => el.classList.add("flash"));
   try{ renderPlan(); }catch(e){ console.error(e); }
 }
@@ -1292,12 +1361,13 @@ function planVonLead(l, z){
   return { id:l.id, l, z, kv, name:l.name || "Ohne Namen", datum:(z && z.datum) || l.datum || "", zeit:(z && z.beginn) || l.beginn || "", mann:(z && mann(z)) || +l.mann || 0,
     preis:fp || (last ? +last.betrag || 0 : 0), pInfo:fp ? "Festpreis" : last ? (kv.length > 1 ? `${last.nr}, neuester von ${kv.length}` : last.nr) : "", tel:l.tel, notiz:l.notiz };
 }
+let lFest = new Set();   // was zuletzt unter "Fest geplant" stand
 function planDaten(){
   const heute = isoL(new Date()), offen = live().filter(a => a.datum && a.datum >= heute && a.status !== "abgerechnet"), benutzt = new Set();
   const zu = l => live().find(a => a.lead_id === l.id) || live().find(a => !a.lead_id && a.datum === l.datum && kKey(a.kunde) && kKey(a.kunde) === kKey(l.name));
   const fest = [], aus = [], alt = [];
   lList().forEach(l => {
-    if(l.status === "gebucht"){ const z = zu(l), p = planVonLead(l, z); if(z) benutzt.add(z.id); if((!p.datum || p.datum >= heute) && !(z && z.status === "abgerechnet")) fest.push(p); return; }
+    if(l.status === "gebucht" || (lSticky.has(l.id) && lFest.has(l.id))){ const z = zu(l), p = planVonLead(l, z); p.raus = l.status !== "gebucht"; if(z) benutzt.add(z.id); if((!p.datum || p.datum >= heute) && !(z && z.status === "abgerechnet")) fest.push(p); return; }
     if(!LOPEN.has(l.status) || l.status === "neu") return;
     const p = planVonLead(l, null);
     if(["besichtigung","angebot","nachgefasst"].includes(l.status) || p.kv.length) (p.datum && p.datum < heute ? alt : aus).push(p);
@@ -1316,6 +1386,7 @@ function planCard(p, fix){
   const strFehlt = o => !(o && o.ort) || /^keine /i.test(o.str || "") || !/\d/.test((o.str || "") + String(o.ort).replace(/\d{5}/, ""));
   const tags = [];
   if(p.datum && fix){ const t = inTagen(p.datum); tags.push(`<span class="tag ${t === "Heute" || t === "Morgen" ? "bad" : ""}">${t}</span>`); }
+  if(p.raus) tags.push(`<span class="tag bad">jetzt: ${esc(lst(l.status).l)}</span>`);
   if(p.helfer) tags.push('<span class="tag">Helfer-Einsatz</span>');
   if(!fix && l) tags.push(`<span class="tag">${esc(lst(l.status).l)}</span>`);
   if(p.mann) tags.push(`<span class="tag">${p.mann} ${p.mann === 1 ? "Mann" : "Leute"}</span>`);
@@ -1338,14 +1409,15 @@ function planCard(p, fix){
   </div>`;
 }
 function renderPlan(){
-  const { fest, aus, alt } = planDaten(), next = fest.find(p => p.datum), wert = fest.reduce((s, p) => s + p.preis, 0), ohne = fest.filter(p => !p.preis).length;
+  const { fest:alleF, aus, alt } = planDaten(), fest = alleF.filter(p => !p.raus), next = fest.find(p => p.datum), wert = fest.reduce((s, p) => s + p.preis, 0), ohne = fest.filter(p => !p.preis).length;
   setKpi("UNext", next ? inTagen(next.datum) : "–", next ? `${esc(next.name)}, ${WT[tagVon(next.datum).getDay()]} ${esc(fmtD(next.datum))}` : "nichts eingetragen");
   const nh = fest.filter(p => p.helfer).length, nu = fest.length - nh;
   setKpi("UFest", String(fest.length), [nu ? `${nu} ${nu === 1 ? "Umzug" : "Umzüge"}` : "", nh ? `${nh} Helfer-${nh === 1 ? "Einsatz" : "Einsätze"}` : ""].filter(Boolean).join(" · "));
   setKpi("UWert", eur0(wert), ohne ? `${ohne} ohne festen Preis` : "");
   setKpi("UAus", String(aus.length), aus.length ? `zusammen ${eur0(aus.reduce((s, p) => s + p.preis, 0))} laut KV` : "");
   const liste = (l, fix) => { let m = null; return l.map(p => { const k = p.datum ? p.datum.slice(0, 7) : "offen", kopf = k === m ? "" : `<div class="pmon">${p.datum ? tagVon(p.datum).toLocaleDateString("de-DE", { month:"long", year:"numeric" }) : "Ohne Datum"}</div>`; m = k; return kopf + planCard(p, fix); }).join(""); };
-  $("#uFest").innerHTML = fest.length ? liste(fest, true) : `<div class="card empty">Noch kein Umzug fest geplant</div>`;
+  lFest = new Set(alleF.filter(p => p.l).map(p => p.id));
+  $("#uFest").innerHTML = alleF.length ? liste(alleF, true) : `<div class="card empty">Noch kein Umzug fest geplant</div>`;
   const zu = document.querySelector(".palt[open]");
   $("#uAus").innerHTML = (aus.length ? liste(aus, false) : `<div class="card empty">Gerade nichts in Aussicht</div>`) +
     (alt.length ? `<details class="palt"${zu ? " open" : ""}><summary>${alt.length} mit abgelaufenem Wunschtermin</summary>${liste(alt, false)}</details>` : "");
@@ -1380,12 +1452,12 @@ function route(){
 }
 
 // Reihenfolge einfrieren: nach Statuswechsel bleibt jeder Lead an seiner Stelle
-function stable(list, key){
+function stable(list, key, cmp = lSort){
   const prev = lOrd[key]; let out;
   if(prev){
     const idx = new Map(prev.map((id, i) => [id, i]));
-    out = list.filter(l => !idx.has(l.id)).sort(lSort).concat(list.filter(l => idx.has(l.id)).sort((a, b) => idx.get(a.id) - idx.get(b.id)));
-  } else out = [...list].sort(lSort);
+    out = list.filter(l => !idx.has(l.id)).sort(cmp).concat(list.filter(l => idx.has(l.id)).sort((a, b) => idx.get(a.id) - idx.get(b.id)));
+  } else out = [...list].sort(cmp);
   lOrd[key] = out.map(l => l.id); return out;
 }
 
@@ -1799,6 +1871,8 @@ document.addEventListener("click", async e => {
   }, `Lead: ${p === "prince" ? "Prince" : "Aschraf"} ${v === "done" ? "hat sich gemeldet" : "soll sich melden"}`);
 });
 $("#lFilter").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if(!b) return; resetLV(); lFilter = b.dataset.f; history.replaceState(null, "", "#leads/" + lFilter); renderLeads(); });
+[["#lsQuelle","quelle"],["#lsZeit","zeit"],["#lsOrd","ord"]].forEach(([id, k]) => $(id).addEventListener("change", e => { lsF[k] = e.target.value; resetLV(); renderLeads(); }));
+$("#lStand").addEventListener("click", e => { const b = e.target.closest("[data-ls]"); if(!b) return; if(b.dataset.ls === "weg") lsF = { quelle:"", zeit:"", ord:"" }; resetLV(); renderLeads(); });
 $("#lSearch").addEventListener("input", () => { resetLV(); renderLeads(); });
 $("#lAdd").addEventListener("click", () => { $("#leadForm").reset(); $("#leadModal").classList.add("open"); setTimeout(() => $("#lfName").focus(), 50); });
 $("#leadCancel").addEventListener("click", () => $("#leadModal").classList.remove("open"));
@@ -1810,7 +1884,7 @@ $("#leadForm").addEventListener("submit", async e => {
     datum:$("#lfDatum").value, von:{ ort:$("#lfVon").value.trim() }, nach:{ ort:$("#lfNach").value.trim() }, km:null, extras:[], info:"",
     status:"neu", notiz:$("#lfNotiz").value.trim(), verlauf:[{ s:"neu", at:now }] };
   $("#leadModal").classList.remove("open");
-  leads.leads[id] = l; lFilter = "offen"; renderLeads();
+  leads.leads[id] = l; lFilter = "offen"; lsF = { quelle:"", zeit:"", ord:"" }; renderLeads();
   try{ await saveLeads(b => { b.leads[id] = l; }, "Lead: " + l.name); toast("Lead gespeichert ✓"); }
   catch(err){ delete leads.leads[id]; renderLeads(); toast("Nicht gespeichert: " + err.message); }
 });
@@ -1875,7 +1949,7 @@ let busy = false, lastRun = 0;
 async function refresh(manual){
   if(busy) return; busy = true;
   lastRun = Date.now();
-  try{ await Promise.all([loadZettel(), loadMail(), loadVivid(), loadLeads(), loadReMails()]); await syncReMails(); await importLeads(); renderAll(); if(manual) toast("Aktualisiert"); } finally { busy = false; }
+  try{ await Promise.all([loadZettel(), loadMail(), loadVivid(), loadLeads(), loadReMails()]); await syncReMails(); await importLeads(); lNachtragen(); if(manual) resetLV(); renderAll(); if(manual) toast("Aktualisiert"); } finally { busy = false; }
   kickVivid(manual);
 }
 { const s = ls.get("nd_gt", null); if(s && s.e > Date.now()){ gToken = s.t; gExp = s.e; } }
