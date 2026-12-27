@@ -275,6 +275,18 @@ tr.srow:hover td{background:#faf9fc}
 .pcard .pr{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pcard .pr b{font-size:18px}
 .pcard .acts{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.pcard{cursor:pointer;transition:border-color .12s}
+.pcard:hover{border-color:#b9a9d6}
+.pcard .vt{margin-top:6px;padding:7px 10px;border-radius:8px;background:#f6f3fb;font-size:13px;line-height:1.45}
+#uForm{max-width:640px}
+.modal #uForm .fuss{position:sticky;bottom:-22px;margin:18px -22px -22px;padding:14px 22px;background:#fff;border-top:1px solid var(--line);flex-wrap:wrap}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.adr{display:grid;grid-template-columns:minmax(0,1fr) 100px 110px;gap:0 10px}
+.uchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.uchips .lchip{padding:6px 10px}
+#uCalc:empty{display:none}
+#uCalc{background:#f6f3fb;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;color:var(--ink)}
+@media (max-width:700px){.adr{grid-template-columns:1fr 1fr}.adr > :first-child{grid-column:1/-1}#uForm .two{grid-template-columns:1fr 1fr}.modal #uForm .fuss .btn{flex:1 1 auto}}
 .palt{margin-top:12px}
 .palt summary{cursor:pointer;color:var(--ink2);font-weight:600;padding:8px 2px}
 @media (max-width:700px){.tabs .lang{display:none}.pcard{grid-template-columns:58px minmax(0,1fr);gap:4px 12px;padding:14px}.pday b{font-size:21px}.pcard .pr{grid-column:2;text-align:left;margin-top:6px;white-space:normal}.pcard .pr div{display:inline;margin-left:6px}.pcard .pday{grid-row:1}.pcard .acts{grid-column:1/-1}}
@@ -465,26 +477,77 @@ tr.srow:hover td{background:#faf9fc}
   </form>
 </div>
 <div class="modal" id="uModal" role="dialog" aria-modal="true" aria-labelledby="uH">
-  <form id="uForm" autocomplete="off">
+  <form id="uForm" autocomplete="off" novalidate>
     <h3 id="uH">Umzug</h3>
     <div class="hint" id="uInfo"></div>
-    <div id="uNeu">
-      <label for="uName">Name</label><input id="uName">
-      <div class="two">
-        <div><label for="uTel">Telefon</label><input id="uTel" type="tel"></div>
-        <div><label for="uQuelle">Quelle</label><select id="uQuelle"></select></div>
+
+    <div class="kvsec">Umzugstag</div>
+    <div class="two">
+      <div><label for="uDatum">Datum</label><input id="uDatum" type="date"></div>
+      <div><label for="uZeit">Wann anfangen</label><input id="uZeit" type="time"></div>
+      <div><label for="uMann">Wie viele Jungs</label><input id="uMann" type="number" min="1" max="50" inputmode="numeric"></div>
+      <div><label for="uDauer">Geplante Stunden</label><input id="uDauer" inputmode="decimal" placeholder="z. B. 6"></div>
+    </div>
+    <label for="uTeam">Wer kommt mit</label><input id="uTeam" placeholder="Namen, mit Komma getrennt">
+    <div class="uchips" id="uTeamC" role="group" aria-label="Namen antippen"></div>
+    <div id="uCalc"></div>
+
+    <div class="uL">
+      <div class="kvsec">Vorher schon hin?</div>
+      <label class="sgef"><input type="checkbox" id="uVAn"> <span>Wir gehen vorher schon hin (Aufbauen, Abbauen, Packen …)</span></label>
+      <div id="uVBox" hidden>
+        <div class="two">
+          <div><label for="uVDatum">Datum</label><input id="uVDatum" type="date"></div>
+          <div><label for="uVZeit">Wann anfangen</label><input id="uVZeit" type="time"></div>
+          <div><label for="uVMann">Wie viele Jungs</label><input id="uVMann" type="number" min="1" max="50" inputmode="numeric"></div>
+          <div><label for="uVDauer">Geplante Stunden</label><input id="uVDauer" inputmode="decimal" placeholder="z. B. 3"></div>
+        </div>
+        <label for="uVWas">Was wird gemacht</label><input id="uVWas" placeholder="z. B. Schrank und Bett abbauen">
       </div>
     </div>
-    <label for="uVon">Von</label><input id="uVon" placeholder="Straße Nr., PLZ Ort">
-    <label for="uNach">Nach</label><input id="uNach" placeholder="Straße Nr., PLZ Ort">
+
+    <div class="kvsec">Preis</div>
     <div class="two">
-      <div><label for="uDatum">Umzugstag</label><input id="uDatum" type="date" required></div>
-      <div><label for="uZeit">Beginn</label><input id="uZeit" type="time"></div>
-      <div><label for="uMann">Anzahl Leute</label><input id="uMann" type="number" min="1" max="30" inputmode="numeric"></div>
-      <div><label for="uPreis">Festpreis</label><div class="eur"><input id="uPreis" inputmode="decimal"><span>€</span></div></div>
+      <div><label for="uPreis" id="uPreisL">Festpreis</label><div class="eur"><input id="uPreis" inputmode="decimal"><span>€</span></div></div>
+      <div class="uL"><label for="uAnz">Anzahlung</label><div class="eur"><input id="uAnz" inputmode="decimal"><span>€</span></div></div>
     </div>
-    <label for="uNotiz">Notiz</label><textarea id="uNotiz" rows="3"></textarea>
-    <div class="row"><button type="button" class="btn sec" data-close>Abbrechen</button><button class="btn" type="submit" id="uSave">Speichern</button></div>
+    <div class="uchips" id="uKv"></div>
+
+    <div class="kvsec">Adressen</div>
+    <div class="uL">
+      <div class="adr">
+        <div><label for="uVon">Von</label><input id="uVon" placeholder="Straße Nr., PLZ Ort"></div>
+        <div><label for="uVonE">Etage</label><input id="uVonE" placeholder="z. B. 2"></div>
+        <div><label for="uVonL">Aufzug</label><select id="uVonL"><option value="">–</option><option>Ja</option><option>Nein</option></select></div>
+      </div>
+      <label for="uStopp">Zweite Ladestelle (falls nötig)</label><input id="uStopp" placeholder="Straße Nr., PLZ Ort, Etage">
+      <div class="adr">
+        <div><label for="uNach">Nach</label><input id="uNach" placeholder="Straße Nr., PLZ Ort"></div>
+        <div><label for="uNachE">Etage</label><input id="uNachE" placeholder="z. B. EG"></div>
+        <div><label for="uNachL">Aufzug</label><select id="uNachL"><option value="">–</option><option>Ja</option><option>Nein</option></select></div>
+      </div>
+    </div>
+    <div class="uZ"><label for="uAdr">Einsatzort</label><input id="uAdr"></div>
+
+    <div class="uL">
+      <div class="kvsec">Organisation</div>
+      <div class="two">
+        <div><label for="uFzg">Fahrzeug</label><input id="uFzg" placeholder="z. B. 3,5 t Koffer"></div>
+        <div><label for="uFzgS">Fahrzeug-Stand</label><select id="uFzgS"><option value="">–</option><option value="offen">Muss noch gemietet werden</option><option value="ok">Gemietet / steht bereit</option></select></div>
+        <div><label for="uHvz">Halteverbot</label><select id="uHvz"><option value="">–</option><option value="nein">Nicht nötig</option><option value="offen">Muss noch beantragt werden</option><option value="beantragt">Beantragt</option><option value="steht">Schilder stehen</option></select></div>
+        <div><label for="uExtras">Extras</label><input id="uExtras" placeholder="mit Komma getrennt"></div>
+      </div>
+      <div class="kvsec">Kunde</div>
+      <div class="two">
+        <div><label for="uName">Name</label><input id="uName"></div>
+        <div><label for="uTel">Telefon</label><input id="uTel" type="tel"></div>
+        <div><label for="uMail">E-Mail</label><input id="uMail" type="email"></div>
+        <div id="uQBox"><label for="uQuelle">Quelle</label><select id="uQuelle"></select></div>
+      </div>
+    </div>
+    <div class="kvsec">Notiz</div>
+    <textarea id="uNotiz" rows="3" aria-label="Notiz"></textarea>
+    <div class="row fuss"><button type="button" class="btn sec" data-close>Abbrechen</button><button class="btn" type="submit" id="uSave" value="speichern">Speichern</button><button class="btn red" type="submit" id="uFix" value="fest">Fest einplanen</button></div>
   </form>
 </div>
 <div class="modal" id="sModal" role="dialog" aria-modal="true" aria-labelledby="sH">
@@ -1195,7 +1258,7 @@ const QUELLEN = ["Google Ads","Website","Google Profil","Telefon","WhatsApp","E-
 function qSelect(l){ const q = l.quelle || "Sonstige", opts = QUELLEN.includes(q) ? QUELLEN : [q, ...QUELLEN];
   return `<select class="lq" data-id="${esc(l.id)}" aria-label="Quelle von ${esc(l.name)}">${opts.map(o => `<option${o === q ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`; }
 // Auftragswert eines Leads = letzter Kostenvoranschlag
-const lWert = l => { const k = (l.kvs||[]).slice(-1)[0]; return k ? (+k.betrag || 0) : 0; };
+const lWert = l => { const k = (l.kvs||[]).slice(-1)[0]; return +l.festpreis || (k ? (+k.betrag || 0) : 0); };
 function renderQuellen(all){
   const by = {}; all.forEach(l => { const q = l.quelle || "Sonstige"; (by[q] = by[q] || []).push(l); });
   const rows = Object.entries(by).map(([q, ls]) => { const c = k => ls.filter(l => l.status === k).length, geb = ls.filter(l => l.status === "gebucht");
@@ -1356,9 +1419,10 @@ function kvVon(l){
 }
 const adrVon = o => [o && o.str, o && o.ort].filter(x => x && !/^keine /i.test(x)).join(", ");
 const etageVon = o => { const e = String((o && o.etage) || ""); return [e ? (/^\d\+?$/.test(e) ? e + ". OG" : e) : "", /^ja/i.test((o && o.aufzug) || "") ? "Aufzug" : /^nein/i.test((o && o.aufzug) || "") ? "ohne Aufzug" : ""].filter(Boolean).join(", "); };
+const zTeam = z => z ? (z.gruppen||[]).flatMap(g => (g.mitarbeiter||[]).map(m => m.echtname).filter(Boolean)) : [];
 function planVonLead(l, z){
   const kv = kvVon(l), last = kv[kv.length - 1], fp = +l.festpreis || 0;
-  return { id:l.id, l, z, kv, name:l.name || "Ohne Namen", datum:(z && z.datum) || l.datum || "", zeit:(z && z.beginn) || l.beginn || "", mann:(z && mann(z)) || +l.mann || 0,
+  return { id:l.id, l, z, kv, name:l.name || "Ohne Namen", datum:(z && z.datum) || l.datum || "", zeit:(z && z.beginn) || l.beginn || "", mann:(z && mann(z)) || +l.mann || 0, dauer:+l.dauer || 0, team:zTeam(z).length ? zTeam(z) : (l.team || []), vortag:l.vortag || null,
     preis:fp || (last ? +last.betrag || 0 : 0), pInfo:fp ? "Festpreis" : last ? (kv.length > 1 ? `${last.nr}, neuester von ${kv.length}` : last.nr) : "", tel:l.tel, notiz:l.notiz };
 }
 let lFest = new Set();   // was zuletzt unter "Fest geplant" stand
@@ -1374,47 +1438,60 @@ function planDaten(){
   });
   offen.filter(a => !benutzt.has(a.id)).forEach(a => {
     const k = (cache.kunden||[]).some(x => kKey(x.name) === kKey(a.kunde)), b = (a.betrag !== "" && a.betrag != null) ? +a.betrag : 0;
-    fest.push({ id:a.id, z:a, helfer:k, kv:[], name:kurz(kundeName(a.kunde)) || "Ohne Kunde", datum:a.datum, zeit:a.beginn || "", mann:mann(a), preis:b, pInfo:b ? "laut Zettel" : "", tel:a.telefon, notiz:a.notiz });
+    fest.push({ id:a.id, z:a, helfer:k, kv:[], name:kurz(kundeName(a.kunde)) || "Ohne Kunde", datum:a.datum, zeit:a.beginn || "", mann:mann(a), dauer:+a.plan_std || 0, team:zTeam(a), vortag:null, preis:b, pInfo:b ? "laut Zettel" : "", tel:a.telefon, notiz:a.notiz });
   });
   const s = (a, b) => (a.datum || "9").localeCompare(b.datum || "9") || (a.zeit || "99").localeCompare(b.zeit || "99");
   return { fest:fest.sort(s), aus:aus.sort(s), alt:alt.sort(s) };
 }
+const jungs = n => n === 1 ? "1 Mann" : `${n} Jungs`;
+const tagKurz = s => { const d = tagVon(s); return `${WT[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`; };
+const bisZeit = (von, std) => { const [a, b] = von.split(":").map(Number), m = (a * 60 + b + Math.round(std * 60)) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 function planCard(p, fix){
   const d = p.datum ? tagVon(p.datum) : null, l = p.l, z = p.z, tn = telNr(p.tel), wa = tn.replace(/^\+/, "").replace(/^0/, "49");
   const von = l ? adrVon(l.von) : "", nach = l ? adrVon(l.nach) : "", ev = l ? etageVon(l.von) : "", en = l ? etageVon(l.nach) : "";
-  const team = z ? (z.gruppen||[]).flatMap(g => (g.mitarbeiter||[]).map(m => m.echtname).filter(Boolean)) : [];
+  const team = p.team, vt = p.vortag, halt = l && l.hvz;
   const strFehlt = o => !(o && o.ort) || /^keine /i.test(o.str || "") || !/\d/.test((o.str || "") + String(o.ort).replace(/\d{5}/, ""));
   const tags = [];
   if(p.datum && fix){ const t = inTagen(p.datum); tags.push(`<span class="tag ${t === "Heute" || t === "Morgen" ? "bad" : ""}">${t}</span>`); }
   if(p.raus) tags.push(`<span class="tag bad">jetzt: ${esc(lst(l.status).l)}</span>`);
   if(p.helfer) tags.push('<span class="tag">Helfer-Einsatz</span>');
   if(!fix && l) tags.push(`<span class="tag">${esc(lst(l.status).l)}</span>`);
-  if(p.mann) tags.push(`<span class="tag">${p.mann} ${p.mann === 1 ? "Mann" : "Leute"}</span>`);
+  if(p.mann) tags.push(`<span class="tag">${jungs(p.mann)}</span>`);
+  else if(fix) tags.push('<span class="tag warn">Anzahl Jungs fehlt</span>');
+  if(p.dauer) tags.push(`<span class="tag">ca. ${n2(p.dauer)} Std.</span>`);
+  if(l && l.fzg_ok === "offen") tags.push('<span class="tag bad">Fahrzeug mieten</span>');
+  if(halt === "offen") tags.push('<span class="tag bad">Halteverbot beantragen</span>');
+  else if(halt === "beantragt" || halt === "steht") tags.push(`<span class="tag ok">${halt === "steht" ? "Halteverbot steht" : "Halteverbot beantragt"}</span>`);
   if(fix && !p.zeit) tags.push('<span class="tag warn">Uhrzeit fehlt</span>');
   if(fix && l && (strFehlt(l.von) || strFehlt(l.nach))) tags.push('<span class="tag warn">Adresse unvollständig</span>');
   if(fix && z && !team.length) tags.push('<span class="tag warn">Team fehlt</span>');
   if(l && l.abrechnung && l.abrechnung !== "Privat") tags.push(`<span class="tag warn">Zahlt: ${esc(l.abrechnung)}</span>`);
-  if(l) (l.extras||[]).forEach(x => tags.push(`<span class="tag">${esc(x)}</span>`));
+  if(l) (l.extras||[]).filter(x => !(halt && /halteverbot/i.test(x))).forEach(x => tags.push(`<span class="tag">${esc(x)}</span>`));
   const pdf = p.kv.filter(x => x.pfad).slice(-1)[0];
-  const route = von && nach ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(von)}&destination=${encodeURIComponent(nach)}` : "";
-  return `<div class="card pcard${fix ? " fix" : ""}" data-pid="${esc(p.id)}">
+  const route = von && nach ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(von)}&destination=${encodeURIComponent(nach)}${l.stopp ? "&waypoints=" + encodeURIComponent(l.stopp) : ""}` : "";
+  return `<div class="card pcard${fix ? " fix" : ""}" data-pid="${esc(p.id)}" title="Antippen zum Bearbeiten">
     <div class="pday">${d ? `<span>${WT[d.getDay()]}</span><b>${d.getDate()}.</b><span>${MON[d.getMonth()]}</span>` : "<span>Datum<br>offen</span>"}</div>
-    <div><span class="nm">${esc(p.name)}</span>${p.zeit ? `<b>${esc(p.zeit)} Uhr</b>` : ""}
+    <div><span class="nm">${esc(p.name)}</span>${p.zeit ? `<b>${esc(p.zeit)}${p.dauer ? " – ca. " + bisZeit(p.zeit, p.dauer) : ""} Uhr</b>` : ""}
       ${l ? `<div class="rt">${esc(von || "Start offen")}${ev ? ` <span class="muted">(${esc(ev)})</span>` : ""} → ${esc(nach || "Ziel offen")}${en ? ` <span class="muted">(${esc(en)})</span>` : ""}${l.km != null ? ` <span class="muted">· ${n1(l.km)} km</span>` : ""}</div>` : z ? `<div class="rt">${esc(z.adresse || z.ort || "")}</div>` : ""}
+      ${l && l.stopp ? `<div class="rt"><b>2. Ladestelle:</b> ${esc(l.stopp)}</div>` : ""}
       ${team.length ? `<div class="rt"><b>Team:</b> ${esc(team.map(gross).join(", "))}</div>` : ""}
+      ${l && l.fzg ? `<div class="rt"><b>Fahrzeug:</b> ${esc(l.fzg)}</div>` : ""}
+      ${vt ? `<div class="vt"><b>Vorher: ${vt.datum ? tagKurz(vt.datum) : "Datum offen"}${vt.beginn ? ", " + esc(vt.beginn) + " Uhr" : ""}</b>${vt.mann ? " · " + jungs(vt.mann) : ""}${vt.dauer ? ` · ca. ${n2(vt.dauer)} Std.` : ""}${vt.was ? "<br>" + esc(vt.was) : ""}</div>` : ""}
+      ${l && l.wunsch && l.wunsch !== p.datum ? `<div class="rt muted">Wunschdatum in der Anfrage: ${esc(fmtD(l.wunsch))}</div>` : ""}
       ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
       ${p.notiz ? `<div class="nt">${esc(p.notiz)}</div>` : ""}</div>
-    <div class="pr">${p.preis ? `<b>${eur0(p.preis)}</b><div class="muted">${esc(p.pInfo)}</div>` : p.helfer ? '<span class="muted">nach Stunden</span>' : '<span class="muted">Preis offen</span>'}</div>
-    <div class="acts">${!fix ? `<button type="button" class="btn sm uedit" data-id="${esc(p.id)}" data-fix="1">Fest einplanen</button>` : l && !z ? `<button type="button" class="btn sm uedit" data-id="${esc(p.id)}">Bearbeiten</button>` : `<a class="btn sm" href="${ZETTEL_APP}" target="_blank" rel="noopener">Zettel-App öffnen</a>`}${tn ? `<a class="btn sm sec tel" href="tel:${esc(tn)}">${esc(p.tel)}</a>${p.helfer ? "" : `<a class="btn sm sec" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`}` : ""}${route ? `<a class="btn sm sec" href="${esc(route)}" target="_blank" rel="noopener">Route</a>` : ""}${pdf ? `<button type="button" class="btn sm sec kvpdf" data-path="${esc(pdf.pfad)}">KV öffnen</button>` : ""}${fix && l ? stSelect(l) : ""}</div>
+    <div class="pr">${p.preis ? `<b>${eur0(p.preis)}</b><div class="muted">${esc(p.pInfo)}${l && l.anzahlung ? `, Anzahlung ${eur0(l.anzahlung)}` : ""}</div>` : p.helfer ? '<span class="muted">nach Stunden</span>' : '<span class="muted">Preis offen</span>'}</div>
+    <div class="acts"><button type="button" class="btn sm uedit" data-id="${esc(p.id)}">Bearbeiten</button>${z ? `<a class="btn sm sec" href="${ZETTEL_APP}" target="_blank" rel="noopener">Zettel-App</a>` : ""}${tn ? `<a class="btn sm sec tel" href="tel:${esc(tn)}">${esc(p.tel)}</a>${p.helfer ? "" : `<a class="btn sm sec" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`}` : ""}${route ? `<a class="btn sm sec" href="${esc(route)}" target="_blank" rel="noopener">Route</a>` : ""}${pdf ? `<button type="button" class="btn sm sec kvpdf" data-path="${esc(pdf.pfad)}">KV öffnen</button>` : ""}${fix && l ? stSelect(l) : ""}</div>
   </div>`;
 }
 function renderPlan(){
-  const { fest:alleF, aus, alt } = planDaten(), fest = alleF.filter(p => !p.raus), next = fest.find(p => p.datum), wert = fest.reduce((s, p) => s + p.preis, 0), ohne = fest.filter(p => !p.preis).length;
+  const { fest:alleF, aus, alt } = planDaten(), fest = alleF.filter(p => !p.raus), heute = isoL(new Date()),
+    next = fest.flatMap(p => [{ name:p.name, datum:p.datum }, ...(p.vortag && p.vortag.datum >= heute ? [{ name:p.name + " (vorher)", datum:p.vortag.datum }] : [])]).filter(x => x.datum).sort((a, b) => a.datum.localeCompare(b.datum))[0], wert = fest.reduce((s, p) => s + p.preis, 0), ohne = fest.filter(p => !p.preis).length;
   setKpi("UNext", next ? inTagen(next.datum) : "–", next ? `${esc(next.name)}, ${WT[tagVon(next.datum).getDay()]} ${esc(fmtD(next.datum))}` : "nichts eingetragen");
   const nh = fest.filter(p => p.helfer).length, nu = fest.length - nh;
   setKpi("UFest", String(fest.length), [nu ? `${nu} ${nu === 1 ? "Umzug" : "Umzüge"}` : "", nh ? `${nh} Helfer-${nh === 1 ? "Einsatz" : "Einsätze"}` : ""].filter(Boolean).join(" · "));
   setKpi("UWert", eur0(wert), ohne ? `${ohne} ohne festen Preis` : "");
-  setKpi("UAus", String(aus.length), aus.length ? `zusammen ${eur0(aus.reduce((s, p) => s + p.preis, 0))} laut KV` : "");
+  setKpi("UAus", String(aus.length), aus.length ? `zusammen ${eur0(aus.reduce((s, p) => s + p.preis, 0))}` : "");
   const liste = (l, fix) => { let m = null; return l.map(p => { const k = p.datum ? p.datum.slice(0, 7) : "offen", kopf = k === m ? "" : `<div class="pmon">${p.datum ? tagVon(p.datum).toLocaleDateString("de-DE", { month:"long", year:"numeric" }) : "Ohne Datum"}</div>`; m = k; return kopf + planCard(p, fix); }).join(""); };
   lFest = new Set(alleF.filter(p => p.l).map(p => p.id));
   $("#uFest").innerHTML = alleF.length ? liste(alleF, true) : `<div class="card empty">Noch kein Umzug fest geplant</div>`;
@@ -1424,19 +1501,101 @@ function renderPlan(){
 }
 // "Straße Nr., PLZ Ort" wieder in Straße und Ort trennen
 const adrTeile = s => { const i = s.lastIndexOf(","); return i < 0 ? { str:"", ort:s.trim() } : { str:s.slice(0, i).trim(), ort:s.slice(i + 1).trim() }; };
-let uEd = null;   // { id, fix } beim Bearbeiten, { neu:true } beim Anlegen
-function openU(id, fix){
-  const l = id ? leads.leads[id] : null; if(id && !l) return;
+const UF = { datum:"uDatum", beginn:"uZeit", mann:"uMann", dauer:"uDauer", team:"uTeam", vDatum:"uVDatum", vBeginn:"uVZeit", vMann:"uVMann", vDauer:"uVDauer", vWas:"uVWas",
+  preis:"uPreis", anz:"uAnz", vonA:"uVon", vonE:"uVonE", vonL:"uVonL", stopp:"uStopp", nachA:"uNach", nachE:"uNachE", nachL:"uNachL", adr:"uAdr",
+  fzg:"uFzg", fzgS:"uFzgS", hvz:"uHvz", extras:"uExtras", name:"uName", tel:"uTel", mail:"uMail", notiz:"uNotiz" };
+const UZAHL = { mann:"Anzahl Jungs", dauer:"Geplante Stunden", vMann:"Anzahl Jungs", vDauer:"Geplante Stunden", preis:"Preis", anz:"Anzahlung" };
+const uTeile = s => String(s||"").split(",").map(x => x.trim()).filter(Boolean);
+const uZahl = x => x ? String(x).replace(".", ",") : "";
+const tagDavor = s => { const d = tagVon(s); d.setDate(d.getDate() - 1); return isoL(d); };
+function uLesen(){ const f = { vAn:$("#uVAn").checked }; Object.entries(UF).forEach(([k, id]) => f[k] = $("#" + id).value.trim()); return f; }
+let uEd = null;   // { id, p, basis } beim Bearbeiten, p = null beim Anlegen
+function openU(id){
   if(!zcfg.token){ toast("Erst GitHub verbinden (⚙)"); return; }
-  uEd = l ? { id, fix } : { neu:true }; $("#uForm").reset();
-  $("#uH").textContent = !l ? "Umzug eintragen" : fix ? "Umzug fest einplanen" : "Umzug bearbeiten";
-  $("#uInfo").textContent = !l ? "Kommt als abgeschlossener Lead ins Cockpit." : [l.name, route2(l), fix ? "Der Lead wird auf Abgeschlossen gestellt" : ""].filter(Boolean).join(" · ");
-  $("#uNeu").hidden = !!l; $("#uName").required = !l;
+  let p = null;
+  if(id){ const d = planDaten(); p = [...d.fest, ...d.aus, ...d.alt].find(x => x.id === id); if(!p) return; }
+  const l = p && p.l, nurZ = !!(p && !l), v = (l && l.vortag) || null, auf = o => /^ja/i.test((o && o.aufzug) || "") ? "Ja" : /^nein/i.test((o && o.aufzug) || "") ? "Nein" : "";
+  $("#uForm").reset();
+  if(p){
+    const w = { datum:p.datum, beginn:p.zeit, mann:p.mann || "", dauer:uZahl(p.dauer), team:p.team.map(gross).join(", "), preis:uZahl(p.preis), notiz:p.notiz || "", tel:p.tel || "" };
+    if(l) Object.assign(w, { name:l.name || "", mail:l.mail || "", vonA:adrVon(l.von), vonE:(l.von && l.von.etage) || "", vonL:auf(l.von), nachA:adrVon(l.nach), nachE:(l.nach && l.nach.etage) || "", nachL:auf(l.nach),
+      stopp:l.stopp || "", fzg:l.fzg || "", fzgS:l.fzg_ok || "", hvz:l.hvz || "", extras:(l.extras||[]).join(", "), anz:uZahl(l.anzahlung) }, v ? { vDatum:v.datum || "", vBeginn:v.beginn || "", vMann:v.mann || "", vDauer:uZahl(v.dauer), vWas:v.was || "" } : {});
+    else w.adr = p.z.adresse || p.z.ort || "";
+    Object.entries(w).forEach(([k, x]) => { $("#" + UF[k]).value = x; });
+  }
+  $("#uVAn").checked = !!v;
+  document.querySelectorAll("#uForm .uL").forEach(x => x.hidden = nurZ); document.querySelectorAll("#uForm .uZ").forEach(x => x.hidden = !nurZ);
+  $("#uPreisL").textContent = nurZ && p.helfer ? "Fester Betrag (leer = nach Stunden)" : "Festpreis";
   if(!$("#uQuelle").options.length) $("#uQuelle").innerHTML = QUELLEN.map(q => `<option${q === "Telefon" ? " selected" : ""}>${q}</option>`).join("");
-  if(l){ const p = planVonLead(l, null); $("#uDatum").value = l.datum || ""; $("#uZeit").value = l.beginn || ""; $("#uMann").value = l.mann || ""; $("#uPreis").value = p.preis ? String(p.preis).replace(".", ",") : ""; $("#uNotiz").value = l.notiz || ""; uEd.preis = p.preis; $("#uVon").value = uEd.von = adrVon(l.von); $("#uNach").value = uEd.nach = adrVon(l.nach); }
-  $("#uModal").classList.add("open");
+  $("#uQBox").hidden = !!p;
+  $("#uH").textContent = p ? p.name : "Umzug eintragen";
+  $("#uInfo").textContent = [l && (l.wunsch || l.datum) ? "Wunschdatum in der Anfrage: " + fmtD(l.wunsch || l.datum) : "", p && p.z ? "Datum, Uhrzeit und Team werden auch im Zettel geändert" : ""].filter(Boolean).join(" · ");
+  $("#uKv").innerHTML = p && p.kv.length > 1 ? p.kv.map(x => `<button type="button" class="lchip" data-preis="${+x.betrag || 0}">${esc(x.nr)}<b>${eur0(+x.betrag)}</b></button>`).join("") : "";
+  const offen = l && l.status !== "gebucht"; $("#uFix").hidden = !offen;
+  uEd = { id, p, basis:uLesen(), tag:$("#uDatum").value };
+  uZeigen(); $("#uModal").classList.add("open"); $("#uForm").scrollTop = 0;
 }
+function uZeigen(){
+  const f = uLesen(), z = s => { const n = numIn(s); return n > 0 ? n : 0; }, m = z(f.mann), d = z(f.dauer), vs = f.vAn ? z(f.vMann) * z(f.vDauer) : 0, t = [];
+  $("#uVBox").hidden = !f.vAn;
+  const team = uTeile(f.team), da = new Set(team.map(maKey)), namen = maNamen(sRows()).filter(n => n[0] !== OHNE).map(n => n[1]);
+  LEUTE.forEach(p => { if(!namen.some(n => maKey(n) === maKey(p.l))) namen.push(p.l); });
+  const html = namen.map(n => `<button type="button" class="lchip" data-n="${esc(n)}" aria-pressed="${da.has(maKey(n))}">${esc(n)}</button>`).join("");
+  if($("#uTeamC")._h !== html){ $("#uTeamC").innerHTML = html; $("#uTeamC")._h = html; }
+  if(f.beginn && d) t.push(`${f.beginn} bis ca. ${bisZeit(f.beginn, d)} Uhr`);
+  if(m && d) t.push(`${jungs(m)} × ${n2(d)} Std. = ${n2(m * d)} Arbeitsstunden${vs ? `, mit dem Termin vorher ${n2(m * d + vs)}` : ""}`);
+  if(m && team.length > m) t.push(`${team.length} Namen, aber nur ${jungs(m)}`);
+  if(f.datum && f.datum < isoL(new Date())) t.push("Achtung: Das Datum ist schon vorbei");
+  if(f.vAn && f.vDatum && f.datum && f.vDatum > f.datum) t.push("Achtung: Der Termin vorher liegt nach dem Umzugstag");
+  $("#uCalc").textContent = t.join(" · ");
+}
+const uKeys = () => { const f = uLesen(); return Object.keys(f).filter(k => f[k] !== uEd.basis[k]); };
 const closeU = () => { $("#uModal").classList.remove("open"); uEd = null; };
+// Versehentlich daneben getippt: Eingaben nicht verlieren
+const closeUSanft = () => { if(!uEd) return; if(uKeys().length) toast("Erst speichern oder abbrechen"); else closeU(); };
+// Nur geänderte Felder schreiben, damit Änderungen von einem anderen Gerät erhalten bleiben
+function uLead(l, f, ks){
+  const hat = k => ks.includes(k), num = s => s ? numIn(s) : 0;
+  const text = { beginn:"beginn", stopp:"stopp", fzg:"fzg", fzgS:"fzg_ok", hvz:"hvz", name:"name", tel:"tel", mail:"mail", notiz:"notiz" };
+  Object.entries(text).forEach(([k, z]) => { if(hat(k)) l[z] = f[k]; });
+  if(hat("datum")){ if(l.datum && !l.wunsch && l.mid) l.wunsch = l.datum; l.datum = f.datum; }
+  if(hat("mann")) l.mann = num(f.mann);
+  if(hat("dauer")) l.dauer = num(f.dauer);
+  if(hat("team")) l.team = uTeile(f.team);
+  if(hat("extras")) l.extras = uTeile(f.extras);
+  if(hat("preis")){ if(f.preis) l.festpreis = num(f.preis); else delete l.festpreis; }
+  if(hat("anz")){ if(num(f.anz)) l.anzahlung = num(f.anz); else delete l.anzahlung; }
+  ["von", "nach"].forEach(o => {
+    if(hat(o + "A")){ l[o] = { ...l[o], ...adrTeile(f[o + "A"]) }; l.km = null; }
+    if(hat(o + "E")) l[o] = { ...l[o], etage:f[o + "E"] };
+    if(hat(o + "L")) l[o] = { ...l[o], aufzug:f[o + "L"] };
+  });
+  if(["vAn","vDatum","vBeginn","vMann","vDauer","vWas"].some(hat)){
+    if(f.vAn) l.vortag = { datum:f.vDatum, beginn:f.vBeginn, mann:num(f.vMann), dauer:num(f.vDauer), was:f.vWas }; else delete l.vortag;
+  }
+}
+function uZettel(a, f, ks, nurZ){
+  const hat = k => ks.includes(k), alle = () => (a.gruppen||[]).flatMap(g => g.mitarbeiter||[]);
+  if((hat("mann") || hat("team") || hat("beginn")) && alle().some(m => m.ende)) throw new Error("im Zettel stehen schon Arbeitszeiten, bitte in der Zettel-App ändern");
+  if(hat("datum") && f.datum) a.datum = f.datum;
+  if(hat("beginn")){ const alt = a.beginn || ""; a.beginn = f.beginn; alle().forEach(m => { if(!m.beginn || m.beginn === alt) m.beginn = f.beginn; }); }
+  if(hat("mann") || hat("team")){
+    const team = uTeile(f.team), soll = Math.max(numIn(f.mann) || 0, team.length, 1);
+    a.gruppen = a.gruppen && a.gruppen.length ? a.gruppen : [{ name:"Gruppe 1", mitarbeiter:[] }];
+    if(!hat("team") && alle().filter(m => m.echtname).length > soll) throw new Error("im Team stehen mehr Namen als Jungs");
+    if(hat("team")) alle().forEach((m, i) => { m.echtname = team[i] || ""; });
+    const g = a.gruppen[a.gruppen.length - 1]; g.mitarbeiter = g.mitarbeiter || [];
+    while(alle().length < soll) g.mitarbeiter.push({ helfer:"", echtname:hat("team") ? team[alle().length] || "" : "", beginn:a.beginn || "", ende:"" });
+    for(let i = a.gruppen.length - 1; i >= 0 && alle().length > soll; i--) for(let j = a.gruppen[i].mitarbeiter.length - 1; j >= 0 && alle().length > soll; j--) if(!a.gruppen[i].mitarbeiter[j].echtname) a.gruppen[i].mitarbeiter.splice(j, 1);
+    a.gruppen = a.gruppen.filter(x => x.mitarbeiter.length);
+    alle().forEach((m, i) => { m.helfer = "Helfer " + (i + 1); }); a.mann = alle().length;
+  }
+  if(!nurZ) return;
+  if(hat("dauer")) a.plan_std = f.dauer ? numIn(f.dauer) : 0;
+  if(hat("adr")) a.adresse = f.adr;
+  if(hat("notiz")) a.notiz = f.notiz;
+  if(hat("preis")) a.betrag = f.preis ? numIn(f.preis) : "";
+}
 
 function route(){
   resetLV();
@@ -1637,14 +1796,18 @@ async function createKV(){
     const now = new Date(), year = now.getFullYear();
     let nr, kd;
     const anrede = $("#kvAnrede").value, name = $("#kvName").value.trim();
-    await saveJson("data/kv.json", { jahr:year, naechste_kv:1, naechste_kd:1, kunden:{}, liste:[] }, b => {
+    await saveJson("data/kv.json", { jahr:year, naechste_kv:1, naechste_kd_privat:111, kunden:{}, liste:[] }, b => {
       if(b.jahr !== year){ b.jahr = year; b.naechste_kv = 1; }
       nr = `KV${year}-${String(b.naechste_kv).padStart(3, "0")}`; b.naechste_kv++;
-      b.kunden = b.kunden || {};
+      b.kunden = b.kunden || {}; b.liste = b.liste || [];
       kd = l.kd_nr || b.kunden[l.id];
-      if(!kd){ kd = `${year}${String(b.naechste_kd).padStart(2, "0")}`; b.naechste_kd++; }
+      if(!kd){   // Privatkunden fortlaufend ab 111, bereits vergebene Nummern überspringen
+        const weg = new Set([...Object.values(b.kunden), ...b.liste.map(x => x.kd_nr), ...Object.values(leads.leads||{}).map(x => x.kd_nr), ...(cache.auftraege||[]).map(x => x.kd_nr), ...(cache.kunden||[]).map(x => x.kd_nr)].filter(Boolean).map(String));
+        let n = +b.naechste_kd_privat || 111; while(weg.has(String(n))) n++;
+        kd = String(n); b.naechste_kd_privat = n + 1;
+      }
       b.kunden[l.id] = kd;
-      (b.liste = b.liste || []).push({ nr, kd_nr:kd, lead:l.id, name, betrag:d.total, datum:dmy(now) });
+      b.liste.push({ nr, kd_nr:kd, lead:l.id, name, betrag:d.total, datum:dmy(now) });
     }, "KV: Nummer vergeben");
     const gueltig = new Date(now); gueltig.setDate(gueltig.getDate() + (+$("#kvGueltig").value || 14));
     const doc = { kv_nr:nr, kd_nr:kd, datum:dmy(now), gueltig_bis:dmy(gueltig),
@@ -1658,7 +1821,7 @@ async function createKV(){
     const blob = new Blob([bytes], { type:"application/pdf" });
     kvRes = { nr, total:d.total, file, path, blob, url:URL.createObjectURL(blob), name, anrede, datum:d.datum, mail:l.mail };
     await changeLead(l.id, x => {
-      x.kd_nr = kd; (x.kvs = x.kvs || []).push({ nr, betrag:d.total, datum:dmy(now), pfad:path });
+      delete x.festpreis; x.kd_nr = kd; (x.kvs = x.kvs || []).push({ nr, betrag:d.total, datum:dmy(now), pfad:path });
       if(["neu", "kontaktiert", "bilder", "besichtigung"].includes(x.status)){ x.status = "angebot"; (x.verlauf = x.verlauf || []).push({ s:"angebot", at:now.toISOString() }); }
       x.notiz = [`${nr} erstellt (${eur0(d.total)})`, x.notiz].filter(Boolean).join(" · ");
     }, `Lead: ${nr} erstellt`);
@@ -1848,7 +2011,7 @@ document.addEventListener("change", e => {
   if(t){ const v = t.value.trim(), id = t.dataset.id; if(((leads.leads[id]||{}).notiz||"") !== v) changeLead(id, l => { l.notiz = v; }, "Lead: Notiz"); }
 });
 document.addEventListener("click", async e => {
-  const ub = e.target.closest(".uedit"); if(ub){ openU(ub.dataset.id, !!ub.dataset.fix); return; }
+  const ub = e.target.closest(".uedit"); if(ub){ openU(ub.dataset.id); return; }
   const kb = e.target.closest(".kvbtn"); if(kb){ openKV(kb.dataset.id); return; }
   const kq = e.target.closest(".kvpdf"); if(kq){ openKvPdf(kq.dataset.path); return; }
   const cp = e.target.closest(".kopie");
@@ -1889,33 +2052,49 @@ $("#leadForm").addEventListener("submit", async e => {
   catch(err){ delete leads.leads[id]; renderLeads(); toast("Nicht gespeichert: " + err.message); }
 });
 $("#uAdd").addEventListener("click", () => openU());
-$("#uModal").addEventListener("click", e => { if(e.target.id === "uModal" || e.target.closest("[data-close]")) closeU(); });
+$("#viewUmzuege").addEventListener("click", e => {
+  const c = e.target.closest(".pcard"); if(!c || e.target.closest("a,button,select,input,summary") || String(getSelection())) return;
+  openU(c.dataset.pid);
+});
+$("#uModal").addEventListener("click", e => {
+  if(e.target.closest("[data-close]")){ closeU(); return; }
+  if(e.target.id === "uModal"){ closeUSanft(); return; }
+  const n = e.target.closest("#uTeamC [data-n]");
+  if(n){ const t = uTeile($("#uTeam").value), k = maKey(n.dataset.n), i = t.findIndex(x => maKey(x) === k); if(i < 0) t.push(n.dataset.n); else t.splice(i, 1);
+    $("#uTeam").value = t.join(", "); if(t.length > (+$("#uMann").value || 0)) $("#uMann").value = t.length; uZeigen(); return; }
+  const k = e.target.closest("#uKv [data-preis]"); if(k){ $("#uPreis").value = uZahl(+k.dataset.preis); uZeigen(); }
+});
+$("#uForm").addEventListener("input", uZeigen);
+$("#uForm").addEventListener("change", e => {
+  if(!uEd) return; const d = $("#uDatum").value, v = $("#uVDatum");
+  if(e.target.id === "uVAn" && e.target.checked && !v.value && d) v.value = tagDavor(d);
+  if(e.target.id === "uDatum"){ if(d && $("#uVAn").checked && (!v.value || (uEd.tag && v.value === tagDavor(uEd.tag)))) v.value = tagDavor(d); uEd.tag = d; }
+  uZeigen();
+});
 $("#uForm").addEventListener("submit", async e => {
   e.preventDefault(); if(!uEd) return;
-  const ed = uEd, now = new Date().toISOString(), txt = $("#uPreis").value.trim(), preis = txt ? numIn(txt) : 0;
-  if(txt && !(preis > 0)){ toast("Festpreis bitte als Zahl eintragen"); $("#uPreis").focus(); return; }
-  const orte = l => [["von", "#uVon"], ["nach", "#uNach"]].forEach(([k, f]) => { const v = $(f).value.trim(); if(v !== (ed[k] || "")){ l[k] = { ...l[k], ...adrTeile(v) }; l.km = null; } });
-  const setz = l => { orte(l);
-    l.datum = $("#uDatum").value; l.beginn = $("#uZeit").value; l.mann = +$("#uMann").value || 0; l.notiz = $("#uNotiz").value.trim();
-    if(preis !== (ed.preis || 0)){ if(preis) l.festpreis = preis; else delete l.festpreis; }
-    if(l.status !== "gebucht"){ l.status = "gebucht"; (l.verlauf = l.verlauf || []).push({ s:"gebucht", at:now }); }
-  };
-  const id = ed.neu ? "m-" + Date.now() : ed.id;
-  const basis = ed.neu ? { id, quelle:$("#uQuelle").value, eingang:now, name:$("#uName").value.trim(), tel:$("#uTel").value.trim(), mail:"", von:{}, nach:{}, km:null, extras:[], info:"", status:"neu", verlauf:[{ s:"neu", at:now }] } : null;
-  if(basis) setz(basis);
-  const fertig = basis ? null : (() => { const x = JSON.parse(JSON.stringify(leads.leads[id])); setz(x); return x; })();
-  $("#uSave").disabled = true;
+  const ed = uEd, f = uLesen(), ks = uKeys(), l0 = ed.p && ed.p.l, z = ed.p && ed.p.z, now = new Date().toISOString();
+  const fest = !ed.p || !!(e.submitter && e.submitter.value === "fest"), halt = (t, id) => { toast(t); $("#" + id).focus(); };
+  if(!ed.p && !f.name) return halt("Bitte den Namen eintragen", "uName");
+  if(!f.datum && (fest || (l0 && l0.status === "gebucht") || z)) return halt("Bitte das Datum eintragen", "uDatum");
+  for(const [k, t] of Object.entries(UZAHL)) if(f[k] && ks.includes(k) && !(numIn(f[k]) >= (k === "anz" ? 0 : 0.01))) return halt(`${t}: bitte eine Zahl eintragen`, UF[k]);
+  if(!ks.length && !fest){ closeU(); return; }
+  const buchen = l => { if(l.status !== "gebucht"){ l.status = "gebucht"; (l.verlauf = l.verlauf || []).push({ s:"gebucht", at:now }); } };
+  $("#uSave").disabled = $("#uFix").disabled = true;
   try{
-    await saveLeads(b => {
-      if(basis){ b.leads[id] = basis; return; }
-      const l = b.leads[id]; if(!l) throw new Error("Lead nicht gefunden");
-      ["datum","beginn","mann","notiz","von","nach","km"].forEach(k => l[k] = fertig[k]);
-      if("festpreis" in fertig) l.festpreis = fertig.festpreis; else delete l.festpreis;
-      if(l.status !== "gebucht"){ l.status = "gebucht"; (l.verlauf = l.verlauf || []).push({ s:"gebucht", at:now }); }
-    }, basis ? "Umzug eingetragen: " + basis.name : ed.fix ? "Umzug fest eingeplant" : "Umzug geändert");
-    closeU(); renderLeads(); toast("Gespeichert ✓");
+    if(z && ks.some(k => ["datum","beginn","mann","team"].includes(k) || !l0)) await saveZettel(z.id, a => uZettel(a, f, ks, !l0), "Cockpit: Einsatz geändert");
+    if(l0 || !ed.p){
+      const id = l0 ? l0.id : "m-" + Date.now();
+      const neu = l0 ? null : { id, quelle:$("#uQuelle").value, eingang:now, name:"", tel:"", mail:"", datum:"", von:{}, nach:{}, km:null, extras:[], info:"", notiz:"", status:"neu", verlauf:[{ s:"neu", at:now }] };
+      const j = lKette.then(() => saveLeads(b => {
+        const l = neu ? (b.leads[id] = JSON.parse(JSON.stringify(neu))) : b.leads[id]; if(!l) throw new Error("Lead nicht gefunden");
+        uLead(l, f, ks); if(fest) buchen(l);
+      }, neu ? "Umzug eingetragen: " + f.name : fest ? "Umzug fest eingeplant" : "Umzug geändert"));
+      lKette = j.catch(() => {}); await j; lNachtragen();
+    }
+    closeU(); renderAll(); toast("Gespeichert ✓");
   }catch(err){ toast("Nicht gespeichert: " + err.message); }
-  finally{ $("#uSave").disabled = false; }
+  finally{ $("#uSave").disabled = $("#uFix").disabled = false; }
 });
 $("#sPre").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if(!b) return; setPre(b.dataset.p); renderStunden(); });
 [["#sVon", v => sVon = v], ["#sBis", v => sBis = v]].forEach(([id, set]) => $(id).addEventListener("change", e => { set(e.target.value); sPre = ""; renderStunden(); }));
@@ -1943,7 +2122,7 @@ $("#pVivid").addEventListener("click", () => zcfg.token ? refresh(true) : openSe
 $("#pZettel").addEventListener("click", () => zcfg.token ? refresh() : openSet());
 $("#refBtn").addEventListener("click", () => refresh(true));
 $("#range").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(!b) return; range = +b.dataset.r; document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderAll(); });
-document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); closeStd(); closeU(); } });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#detModal").classList.remove("open"); $("#setModal").classList.remove("open"); $("#leadModal").classList.remove("open"); closeKV(); closeStd(); closeUSanft(); } });
 
 let busy = false, lastRun = 0;
 async function refresh(manual){
